@@ -7,7 +7,10 @@ authors = [
     { name = "Joshua Sajeev", email = "joshuasajeevnv@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "dotenv>=0.9.9",
+    "pydantic>=2.14.4",
+]
 
 [project.scripts]
 backend-python = "backend_python:main"
