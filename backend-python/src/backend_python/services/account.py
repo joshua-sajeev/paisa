@@ -29,7 +29,7 @@ class AccountService:
         self.db = db
         self.repository = AccountRepository(db)
 
-    def list_accounts(self, include_archived: bool = True) -> list[AccountRead]:
+    def list_accounts(self, include_archived: bool = False) -> list[AccountRead]:
         accounts = self.repository.get_all(include_archived=include_archived)
         return [AccountRead.model_validate(account) for account in accounts]
 

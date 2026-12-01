@@ -12,7 +12,7 @@ class AccountRepository:
     def get_by_id(self, account_id: UUID) -> Account | None:
         return self.db.get(Account, account_id)
 
-    def get_all(self, include_archived: bool = True) -> list[Account]:
+    def get_all(self, include_archived: bool = False) -> list[Account]:
         stmt = select(Account)
 
         if not include_archived:

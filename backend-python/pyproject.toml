@@ -14,10 +14,11 @@ dependencies = [
     "psycopg>=3.3.9",
     "pydantic>=2.14.4",
     "sqlalchemy>=2.1.9",
+    "uvicorn>=0.35.0",
 ]
 
 [project.scripts]
-backend-python = "backend_python:main"
+backend-python = "backend_python.main:main"
 
 [build-system]
 requires = ["uv_build>=0.12.18,<0.13.0"]

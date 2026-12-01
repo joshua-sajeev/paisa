@@ -9,7 +9,7 @@ from backend_python.schemas.account import AccountCreate, AccountRead, AccountUp
 from backend_python.services.account import AccountService
 
 account_router = APIRouter(
-    prefix="/api/accounts",
+    prefix="/accounts",
     tags=["accounts"],
 )
 
@@ -46,7 +46,7 @@ def create_account(
 )
 def list_accounts(
     session: SessionDep,
-    include_archived: Annotated[bool, Query()] = True,
+    include_archived: Annotated[bool, Query()] = False,
 ) -> list[AccountRead]:
     service = AccountService(session)
     return service.list_accounts(include_archived=include_archived)
