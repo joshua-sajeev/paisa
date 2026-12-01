@@ -22,3 +22,17 @@
 /frontend/graphify-out
 /graphify-out
 /graphify-out
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Python environments
+.venv/
+venv/
+
+# Python tooling
+.pytest_cache/
+.mypy_cache/
+.pyright/
+.ruff_cache/
