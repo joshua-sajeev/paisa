@@ -32,7 +32,7 @@ class Account(Base):
         ),
         Index(
             "uq_accounts_unarchived_name",
-            text("lower(btrim(name))"),
+            text("lower(trim(name))"),
             unique=True,
             postgresql_where=text("is_archived IS FALSE"),
         ),

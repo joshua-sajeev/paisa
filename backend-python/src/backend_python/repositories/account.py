@@ -41,7 +41,7 @@ class AccountRepository:
         exclude_id: UUID | None = None,
     ) -> Account | None:
         stmt = select(Account).where(
-            func.lower(func.btrim(Account.name)) == name.strip().lower(),
+            func.lower(func.trim(Account.name)) == name.strip().lower(),
             Account.is_archived.is_(False),
         )
 
