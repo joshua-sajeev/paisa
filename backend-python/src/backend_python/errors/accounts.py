@@ -18,12 +18,17 @@ class DuplicateAccountNameError(AccountError):
 
 
 class AccountNonZeroBalanceError(AccountError):
-    def __init__(self, message: str = "Cannot delete an account with a non-zero balance"):
+    def __init__(
+        self, message: str = "Cannot delete an account with a non-zero balance"
+    ):
         super().__init__(message)
 
 
 class AccountHasTransactionsError(AccountError):
-    def __init__(self, message: str = "Cannot delete an account that has transactions or templates"):
+    def __init__(
+        self,
+        message: str = "Cannot delete an account that has transactions or templates",
+    ):
         super().__init__(message)
 
 
@@ -33,7 +38,10 @@ class ArchivedAccountCannotBePrimaryError(AccountError):
 
 
 class CannotDeletePrimaryAccountError(AccountError):
-    def __init__(self, message: str = "Cannot delete the primary account while other accounts exist"):
+    def __init__(
+        self,
+        message: str = "Cannot delete the primary account while other accounts exist",
+    ):
         super().__init__(message)
 
 

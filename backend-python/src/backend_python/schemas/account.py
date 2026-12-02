@@ -2,6 +2,7 @@ import uuid
 
 from backend_python.schemas.base import Schema
 
+
 class AccountRead(Schema):
     id: uuid.UUID
     name: str
@@ -19,4 +20,3 @@ class AccountCreate(Schema):
 class AccountUpdate(Schema):
     name: str | None = None
     icon_key: str | None = None
-

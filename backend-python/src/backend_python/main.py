@@ -77,10 +77,7 @@ async def validation_error_handler(
 ) -> JSONResponse:
     errors = exc.errors()
     invalid_json = any(error["type"] == "json_invalid" for error in errors)
-    invalid_id = any(
-        error["loc"][:2] == ("path", "account_id")
-        for error in errors
-    )
+    invalid_id = any(error["loc"][:2] == ("path", "account_id") for error in errors)
 
     if invalid_json:
         body = {
