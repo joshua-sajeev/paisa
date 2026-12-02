@@ -10,6 +10,7 @@ from backend_python.core.config import DATABASE_URL
 config = context.config
 
 from backend_python.db.base import Base
+import backend_python.models  # noqa: F401
 
 config.set_main_option("sqlalchemy.url", DATABASE_URL)
 
