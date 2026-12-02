@@ -58,7 +58,7 @@ def upgrade() -> None:
     op.create_index(
         "uq_accounts_unarchived_name",
         "accounts",
-        [sa.literal_column("lower(btrim(name))")],
+        [sa.literal_column("lower(trim(name))")],
         unique=True,
         postgresql_where=sa.text("is_archived IS FALSE"),
     )
