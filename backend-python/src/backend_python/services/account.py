@@ -3,24 +3,21 @@ from uuid import UUID
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from backend_python.models.account import Account as AccountModel
-from backend_python.repositories.account import AccountRepository
-from backend_python.schemas.account import (
-    AccountCreate,
-    AccountRead,
-    AccountUpdate,
-)
-
 from backend_python.errors.accounts import (
-    AccountHasTransactionsError,
     AccountNameEmptyError,
-    AccountNonZeroBalanceError,
     AccountNotFoundError,
     ArchivedAccountCannotBePrimaryError,
     CannotDeletePrimaryAccountError,
     DuplicateAccountNameError,
     InvalidAccountUpdateError,
     PrimaryAccountAlreadyExistsError,
+)
+from backend_python.models.account import Account as AccountModel
+from backend_python.repositories.account import AccountRepository
+from backend_python.schemas.account import (
+    AccountCreate,
+    AccountRead,
+    AccountUpdate,
 )
 
 

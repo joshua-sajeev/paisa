@@ -16,6 +16,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from backend_python.db.base import Base
 
+
 class Account(Base):
     __tablename__ = "accounts"
     __table_args__ = (
@@ -49,6 +50,8 @@ class Account(Base):
         DateTime(timezone=True), server_default=text("now()"), nullable=False
     )
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=text("now()"), onupdate=func.now(),
+        DateTime(timezone=True),
+        server_default=text("now()"),
+        onupdate=func.now(),
         nullable=False,
     )

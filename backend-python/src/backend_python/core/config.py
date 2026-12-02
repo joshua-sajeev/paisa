@@ -19,4 +19,3 @@ DATABASE_URL = (
     f"@{DB_HOST}:{DB_PORT}/{DB_NAME}"
     f"?sslmode={DB_SSLMODE}"
 )
-

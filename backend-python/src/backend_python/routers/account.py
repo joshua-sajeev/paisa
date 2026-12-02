@@ -16,6 +16,7 @@ account_router = APIRouter(
 
 SessionDep = Annotated[Session, Depends(get_session)]
 
+
 @account_router.post(
     "",
     response_model=AccountRead,
@@ -51,6 +52,7 @@ def list_accounts(
     service = AccountService(session)
     return service.list_accounts(include_archived=include_archived)
 
+
 @account_router.patch(
     "/{account_id}",
     response_model=AccountRead,
@@ -63,6 +65,7 @@ def update_account(
     service = AccountService(session)
     return service.update_account(account_id, data)
 
+
 # TODO: implement after txn
 # @account_router.delete(
 #     "/{account_id}",
@@ -74,6 +77,7 @@ def update_account(
 # ) -> None:
 #     service = AccountService(session)
 #     service.delete_account(account_id)
+
 
 @account_router.post(
     "/{account_id}/primary",

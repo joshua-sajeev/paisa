@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from backend_python.models.account import Account
 
+
 class AccountRepository:
     def __init__(self, db: Session):
         self.db = db
@@ -30,9 +31,7 @@ class AccountRepository:
         return self.db.scalar(stmt)
 
     def has_primary(self) -> bool:
-        stmt = select(Account.id).where(
-            Account.is_primary.is_(True)
-        ).limit(1)
+        stmt = select(Account.id).where(Account.is_primary.is_(True)).limit(1)
 
         return self.db.scalar(stmt) is not None
 
