@@ -11,9 +11,24 @@ class JarAllocationRead(Schema):
     jar_id: uuid.UUID
     allocation_type: AllocationType
     amount: int
+    created_at: datetime
 
 
 class JarAllocationHistoryItem(JarAllocationRead):
     transaction_name: str
     occurred_at: datetime
     jar_name: str
+
+
+class AllocationMonthlySummaryRead(Schema):
+    month: str
+    total_allocated: int
+    jar_total_allocated: int | None = None
+
+
+class AllocationHistoryRead(Schema):
+    allocations: list[JarAllocationHistoryItem]
+    total: int
+    limit: int
+    offset: int
+    monthly_summary: AllocationMonthlySummaryRead

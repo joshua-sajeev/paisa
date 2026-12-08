@@ -16,11 +16,29 @@ from backend_python.errors.accounts import (
     InvalidAccountUpdateError,
     PrimaryAccountAlreadyExistsError,
 )
+from backend_python.errors.jars import (
+    DuplicateJarNameError,
+    EmptyAllocationConfigurationError,
+    InvalidAllocationTypeError,
+    InvalidAllocationValueError,
+    InvalidDateRangeError,
+    InvalidJarUpdateError,
+    InvalidMonthError,
+    JarError,
+    JarNameEmptyError,
+    JarNotFoundError,
+    MissingRemainderJarError,
+    MultipleRemainderJarsError,
+    PercentageAllocationExceededError,
+)
 from backend_python.routers.account import account_router
+from backend_python.routers.jar import allocation_router, jar_router
 
 logger = logging.getLogger(__name__)
 app = FastAPI(title="Paisa API")
 app.include_router(account_router, prefix="/api/v1")
+app.include_router(jar_router, prefix="/api/v1")
+app.include_router(allocation_router, prefix="/api/v1")
 
 
 @app.get("/health")
@@ -70,6 +88,97 @@ async def account_error_handler(
     )
 
 
+@app.exception_handler(JarError)
+async def jar_error_handler(
+    _request: Request,
+    exc: JarError,
+) -> JSONResponse:
+    if isinstance(exc, JarNotFoundError):
+        status_code, error, code, message = (
+            404,
+            "NOT_FOUND",
+            "ERR_JAR_NOT_FOUND",
+            "Jar not found",
+        )
+    elif isinstance(exc, DuplicateJarNameError):
+        status_code, error, code, message = (
+            409,
+            "CONFLICT",
+            "ERR_JAR_EXISTS",
+            "Jar name already exists",
+        )
+    elif isinstance(exc, JarNameEmptyError):
+        status_code, error, code, message = (
+            400,
+            "VALIDATION_ERROR",
+            "ERR_INVALID_NAME",
+            "Invalid jar name",
+        )
+    elif isinstance(exc, InvalidAllocationTypeError):
+        status_code, error, code, message = (
+            400,
+            "VALIDATION_ERROR",
+            "ERR_INVALID_ALLOCATION_TYPE",
+            "Invalid allocation type",
+        )
+    elif isinstance(exc, InvalidAllocationValueError):
+        status_code, error, code, message = (
+            400,
+            "VALIDATION_ERROR",
+            "ERR_INVALID_ALLOCATION_VALUE",
+            "Invalid allocation value",
+        )
+    elif isinstance(
+        exc,
+        (
+            EmptyAllocationConfigurationError,
+            MissingRemainderJarError,
+            MultipleRemainderJarsError,
+            PercentageAllocationExceededError,
+        ),
+    ):
+        status_code, error, code, message = (
+            400,
+            "VALIDATION_ERROR",
+            "ERR_INVALID_ALLOCATION",
+            str(exc) or "Invalid allocation configuration",
+        )
+    elif isinstance(exc, InvalidMonthError):
+        status_code, error, code, message = (
+            400,
+            "VALIDATION_ERROR",
+            "ERR_INVALID_MONTH",
+            str(exc),
+        )
+    elif isinstance(exc, InvalidDateRangeError):
+        status_code, error, code, message = (
+            400,
+            "VALIDATION_ERROR",
+            "ERR_INVALID_DATE_RANGE",
+            str(exc),
+        )
+    elif isinstance(exc, InvalidJarUpdateError):
+        status_code, error, code, message = (
+            400,
+            "VALIDATION_ERROR",
+            "ERR_INVALID_INPUT",
+            str(exc) or "Invalid jar update",
+        )
+    else:
+        logger.exception("unhandled jar error", exc_info=exc)
+        status_code, error, code, message = (
+            500,
+            "INTERNAL_ERROR",
+            "ERR_INTERNAL_SERVER",
+            "Internal server error",
+        )
+
+    return JSONResponse(
+        status_code=status_code,
+        content={"error": error, "message": message, "code": code},
+    )
+
+
 @app.exception_handler(RequestValidationError)
 async def validation_error_handler(
     _request: Request,
@@ -77,7 +186,10 @@ async def validation_error_handler(
 ) -> JSONResponse:
     errors = exc.errors()
     invalid_json = any(error["type"] == "json_invalid" for error in errors)
-    invalid_id = any(error["loc"][:2] == ("path", "account_id") for error in errors)
+    invalid_id = any(
+        error["loc"][:2] in {("path", "account_id"), ("path", "jar_id")}
+        for error in errors
+    )
 
     if invalid_json:
         body = {
@@ -86,9 +198,12 @@ async def validation_error_handler(
             "code": "ERR_BAD_REQUEST",
         }
     elif invalid_id:
+        is_jar_id = any(error["loc"][:2] == ("path", "jar_id") for error in errors)
         body = {
             "error": "INVALID_REQUEST",
-            "message": "Invalid account ID format",
+            "message": (
+                "Invalid jar ID format" if is_jar_id else "Invalid account ID format"
+            ),
             "code": "ERR_INVALID_ID",
         }
     else:
