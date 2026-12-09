@@ -9,8 +9,8 @@ from backend_python.core.config import DATABASE_URL
 # access to the values within the .ini file in use.
 config = context.config
 
-from backend_python.db.base import Base
 import backend_python.models  # noqa: F401
+from backend_python.db.base import Base
 
 config.set_main_option("sqlalchemy.url", DATABASE_URL)
 
