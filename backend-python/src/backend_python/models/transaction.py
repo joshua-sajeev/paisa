@@ -67,6 +67,16 @@ class Transaction(Base):
         ),
         Index("idx_transactions_from_account", "from_account_id"),
         Index("idx_transactions_to_account", "to_account_id"),
+        Index(
+            "idx_transactions_from_account_occurred_at",
+            "from_account_id",
+            "occurred_at",
+        ),
+        Index(
+            "idx_transactions_to_account_occurred_at",
+            "to_account_id",
+            "occurred_at",
+        ),
         Index("idx_transactions_jar", "jar_id"),
         Index(
             "idx_transactions_expense_jar_covering",

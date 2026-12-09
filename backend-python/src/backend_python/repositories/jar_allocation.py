@@ -13,6 +13,16 @@ class JarAllocationRepository:
     def __init__(self, db: Session):
         self.db = db
 
+    def add(self, allocation: JarAllocation) -> None:
+        self.db.add(allocation)
+        self.db.flush()
+
+    def delete_by_transaction_id(self, transaction_id: UUID) -> None:
+        self.db.query(JarAllocation).filter(
+            JarAllocation.transaction_id == transaction_id
+        ).delete(synchronize_session=False)
+        self.db.flush()
+
     def sum_allocated(
         self,
         jar_id: UUID,
@@ -58,13 +68,14 @@ class JarAllocationRepository:
         max_amount: int | None,
         limit: int,
         offset: int,
-    ) -> tuple[list[tuple[JarAllocation, str, str, datetime]], int]:
+    ) -> tuple[list[tuple[JarAllocation, str, str, datetime, str]], int]:
         stmt = (
             select(
                 JarAllocation,
                 Transaction.name,
                 Jar.name,
                 Transaction.occurred_at,
+                JarAllocation.allocation_type,
             )
             .join(Transaction, Transaction.id == JarAllocation.transaction_id)
             .join(Jar, Jar.id == JarAllocation.jar_id)

@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from backend_python.models.account import Account
@@ -12,6 +12,14 @@ class AccountRepository:
 
     def get_by_id(self, account_id: UUID) -> Account | None:
         return self.db.get(Account, account_id)
+
+    def adjust_balance(self, account_id: UUID, delta: int) -> bool:
+        result = self.db.execute(
+            update(Account)
+            .where(Account.id == account_id)
+            .values(balance=Account.balance + delta, updated_at=func.now())
+        )
+        return result.rowcount > 0
 
     def get_all(self, include_archived: bool = False) -> list[Account]:
         stmt = select(Account)

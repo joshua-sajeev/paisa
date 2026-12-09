@@ -31,14 +31,22 @@ from backend_python.errors.jars import (
     MultipleRemainderJarsError,
     PercentageAllocationExceededError,
 )
+from backend_python.errors.transactions import (
+    StatementAccountNotFoundError,
+    TransactionError,
+    TransactionNotFoundError,
+)
 from backend_python.routers.account import account_router
 from backend_python.routers.jar import allocation_router, jar_router
+from backend_python.routers.transaction import statement_router, transaction_router
 
 logger = logging.getLogger(__name__)
 app = FastAPI(title="Paisa API")
 app.include_router(account_router, prefix="/api/v1")
 app.include_router(jar_router, prefix="/api/v1")
 app.include_router(allocation_router, prefix="/api/v1")
+app.include_router(transaction_router, prefix="/api/v1")
+app.include_router(statement_router, prefix="/api/v1")
 
 
 @app.get("/health")
@@ -179,6 +187,23 @@ async def jar_error_handler(
     )
 
 
+@app.exception_handler(TransactionError)
+async def transaction_error_handler(
+    _request: Request,
+    exc: TransactionError,
+) -> JSONResponse:
+    if isinstance(exc, TransactionNotFoundError):
+        status_code, error, code = 404, "NOT_FOUND", "ERR_TRANSACTION_NOT_FOUND"
+    elif isinstance(exc, StatementAccountNotFoundError):
+        status_code, error, code = 404, "NOT_FOUND", "ERR_ACCOUNT_NOT_FOUND"
+    else:
+        status_code, error, code = 400, "VALIDATION_ERROR", "ERR_INVALID_TRANSACTION"
+    return JSONResponse(
+        status_code=status_code,
+        content={"error": error, "message": str(exc), "code": code},
+    )
+
+
 @app.exception_handler(RequestValidationError)
 async def validation_error_handler(
     _request: Request,
@@ -187,7 +212,12 @@ async def validation_error_handler(
     errors = exc.errors()
     invalid_json = any(error["type"] == "json_invalid" for error in errors)
     invalid_id = any(
-        error["loc"][:2] in {("path", "account_id"), ("path", "jar_id")}
+        error["loc"][:2]
+        in {
+            ("path", "account_id"),
+            ("path", "jar_id"),
+            ("path", "transaction_id"),
+        }
         for error in errors
     )
 
@@ -199,10 +229,17 @@ async def validation_error_handler(
         }
     elif invalid_id:
         is_jar_id = any(error["loc"][:2] == ("path", "jar_id") for error in errors)
+        is_transaction_id = any(
+            error["loc"][:2] == ("path", "transaction_id") for error in errors
+        )
         body = {
             "error": "INVALID_REQUEST",
             "message": (
-                "Invalid jar ID format" if is_jar_id else "Invalid account ID format"
+                "Invalid jar ID format"
+                if is_jar_id
+                else "Invalid transaction ID format"
+                if is_transaction_id
+                else "Invalid account ID format"
             ),
             "code": "ERR_INVALID_ID",
         }

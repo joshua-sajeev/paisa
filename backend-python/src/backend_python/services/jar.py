@@ -191,6 +191,7 @@ class JarService:
                     amount=allocations[jar.id],
                 )
                 for jar in jars
+                if allocations[jar.id] > 0
             ]
         )
         self.db.flush()
@@ -252,14 +253,14 @@ class JarService:
                 id=allocation.id,
                 transaction_id=allocation.transaction_id,
                 jar_id=allocation.jar_id,
-                allocation_type=allocation.allocation_type,
+                allocation_type=allocation_type,
                 amount=allocation.amount,
                 created_at=allocation.created_at,
                 transaction_name=transaction_name,
                 occurred_at=occurred_at,
                 jar_name=jar_name,
             )
-            for allocation, transaction_name, jar_name, occurred_at in rows
+            for allocation, transaction_name, jar_name, occurred_at, allocation_type in rows
         ]
         total_allocated = self.allocation_repository.sum_history(month_start, month_end)
         jar_total_allocated = (
