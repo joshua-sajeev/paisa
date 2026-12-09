@@ -1,0 +1,25 @@
+info:
+  name: create_account_empty_name_400
+  type: http
+  seq: 1
+http:
+  method: POST
+  url: '{{base_url}}/accounts'
+  body:
+    type: json
+    data: "{\n  \"name\": \"   \"\n}"
+  auth: inherit
+runtime:
+  variables:
+  - name: base_url
+    value: http://localhost:8000/api/v1
+  scripts:
+  - type: tests
+    code: "test(\"Empty account name returns 400\", function () {\n  expect(res.getStatus()).to.equal(400);\n\
+      \  expect(res.getBody()).to.have.property(\"code\", \"ERR_INVALID_NAME\");\n\
+      });"
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

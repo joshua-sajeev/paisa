@@ -1,0 +1,20 @@
+info:
+  name: 11_archive_wallet
+  type: http
+  seq: 12
+http:
+  method: POST
+  url: '{{base_url}}/accounts/{{wallet_account_id}}/archive'
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+runtime:
+  scripts:
+  - type: tests
+    code: "test(\"Archive Wallet account returns 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n\
+      \  const body = res.getBody();\n  expect(body).to.have.property(\"id\", bru.getEnvVar(\"\
+      wallet_account_id\"));\n  expect(body).to.have.property(\"is_archived\", true);\n\
+      });"

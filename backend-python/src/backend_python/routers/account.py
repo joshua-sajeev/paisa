@@ -66,17 +66,16 @@ def update_account(
     return service.update_account(account_id, data)
 
 
-# TODO: implement after txn
-# @account_router.delete(
-#     "/{account_id}",
-#     status_code=status.HTTP_204_NO_CONTENT,
-# )
-# def delete_account(
-#     account_id: UUID,
-#     session: SessionDep,
-# ) -> None:
-#     service = AccountService(session)
-#     service.delete_account(account_id)
+@account_router.delete(
+    "/{account_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def delete_account(
+    account_id: UUID,
+    session: SessionDep,
+) -> None:
+    service = AccountService(session)
+    service.delete_account(account_id)
 
 
 @account_router.post(

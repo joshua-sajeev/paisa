@@ -1,0 +1,20 @@
+info:
+  name: 08_change_primary_to_sbi
+  type: http
+  seq: 9
+http:
+  method: POST
+  url: '{{base_url}}/accounts/{{sbi_account_id}}/primary'
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+runtime:
+  scripts:
+  - type: tests
+    code: "test(\"Change primary to SBI returns 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n\
+      \  const body = res.getBody();\n  expect(body).to.have.property(\"id\", bru.getEnvVar(\"\
+      sbi_account_id\"));\n  expect(body).to.have.property(\"is_primary\", true);\n\
+      });"

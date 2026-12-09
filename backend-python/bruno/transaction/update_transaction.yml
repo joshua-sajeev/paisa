@@ -1,0 +1,22 @@
+info:
+  name: update_transaction
+  type: http
+  seq: 4
+http:
+  method: PATCH
+  url: '{{base_url}}/transactions/{{transaction_id}}'
+  body:
+    type: json
+    data: "{\n  \"description\": \"Bruno test expense updated\"\n}"
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+runtime:
+  scripts:
+  - type: tests
+    code: "test(\"Update transaction returns 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n\
+      \  expect(res.getBody()).to.have.property(\"description\", \"Bruno test expense\
+      \ updated\");\n});"

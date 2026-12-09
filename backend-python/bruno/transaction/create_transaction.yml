@@ -1,0 +1,27 @@
+info:
+  name: create_transaction
+  type: http
+  seq: 1
+http:
+  method: POST
+  url: '{{base_url}}/transactions'
+  body:
+    type: json
+    data: "{\n  \"account_id\": \"{{account_id}}\",\n  \"jar_id\": \"{{jar_id}}\"\
+      ,\n  \"type\": \"EXPENSE\",\n  \"amount\": 250,\n  \"description\": \"Bruno\
+      \ test expense\",\n  \"date\": \"2026-12-09T10:00:00+05:30\"\n}"
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+runtime:
+  scripts:
+  - type: after-response
+    code: "const data = res.getBody();\nif (data && data.id) {\n  bru.setEnvVar(\"\
+      transaction_id\", data.id);\n}"
+  - type: tests
+    code: "test(\"Create transaction returns 201\", function () {\n  expect(res.getStatus()).to.equal(201);\n\
+      \  const body = res.getBody();\n  expect(body).to.have.property(\"id\").that.is.a(\"\
+      string\");\n  expect(body).to.have.property(\"amount\", 250);\n});"

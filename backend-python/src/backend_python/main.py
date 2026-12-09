@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 
 from backend_python.errors.accounts import (
     AccountError,
+    AccountHasTransactionsError,
     AccountNameEmptyError,
     AccountNotFoundError,
     ArchivedAccountCannotBePrimaryError,
@@ -85,6 +86,9 @@ async def account_error_handler(
     elif isinstance(exc, CannotDeletePrimaryAccountError):
         status_code, error, code = 400, "VALIDATION_ERROR", "ERR_INVALID_INPUT"
         message = "Cannot archive the primary account"
+    elif isinstance(exc, AccountHasTransactionsError):
+        status_code, error, code = 409, "CONFLICT", "ERR_ACCOUNT_HAS_TRANSACTIONS"
+        message = str(exc)
     else:
         logger.exception("unhandled account error", exc_info=exc)
         status_code, error, code = 500, "INTERNAL_ERROR", "ERR_INTERNAL_SERVER"

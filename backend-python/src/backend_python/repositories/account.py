@@ -1,9 +1,10 @@
 from uuid import UUID
 
-from sqlalchemy import func, select, update
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.orm import Session
 
 from backend_python.models.account import Account
+from backend_python.models.transaction import Transaction
 
 
 class AccountRepository:
@@ -68,4 +69,17 @@ class AccountRepository:
 
     def delete(self, account: Account) -> None:
         self.db.delete(account)
+
+    def has_transactions(self, account_id: UUID) -> bool:
+        stmt = (
+            select(Transaction.id)
+            .where(
+                or_(
+                    Transaction.from_account_id == account_id,
+                    Transaction.to_account_id == account_id,
+                )
+            )
+            .limit(1)
+        )
+        return self.db.scalar(stmt) is not None
         self.db.flush()

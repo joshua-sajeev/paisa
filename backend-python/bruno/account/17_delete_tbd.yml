@@ -1,0 +1,18 @@
+info:
+  name: 17_delete_tbd
+  type: http
+  seq: 17
+http:
+  method: DELETE
+  url: '{{base_url}}/accounts/{{tbd_account_id}}'
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+runtime:
+  scripts:
+  - type: tests
+    code: "test(\"Delete TBD account returns 204\", function () {\n  expect(res.getStatus()).to.equal(204);\n\
+      });"

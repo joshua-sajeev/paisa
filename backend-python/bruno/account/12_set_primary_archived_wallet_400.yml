@@ -1,0 +1,19 @@
+info:
+  name: 12_set_primary_archived_wallet_400
+  type: http
+  seq: 13
+http:
+  method: POST
+  url: '{{base_url}}/accounts/{{wallet_account_id}}/primary'
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+runtime:
+  scripts:
+  - type: tests
+    code: "test(\"Setting archived account as primary returns 400\", function () {\n\
+      \  expect(res.getStatus()).to.equal(400);\n  expect(res.getBody()).to.have.property(\"\
+      code\", \"ERR_INVALID_INPUT\");\n});"

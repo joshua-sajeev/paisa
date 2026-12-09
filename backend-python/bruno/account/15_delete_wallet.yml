@@ -1,0 +1,18 @@
+info:
+  name: 15_delete_wallet
+  type: http
+  seq: 15
+http:
+  method: DELETE
+  url: '{{base_url}}/accounts/{{wallet_account_id}}'
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+runtime:
+  scripts:
+  - type: tests
+    code: "test(\"Delete Wallet account returns 204\", function () {\n  expect(res.getStatus()).to.equal(204);\n\
+      });"

@@ -1,0 +1,50 @@
+info:
+  name: 01_create_hdfsc
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{base_url}}/accounts"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "HDFSC",
+        "icon_key": "bank"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const data = res.getBody();
+        if (data && data.id) {
+          bru.setEnvVar("hdfc_account_id", data.id);
+          bru.setEnvVar("account_id", data.id);
+        }
+    - type: tests
+      code: |-
+        test("status code is 201 or 409", function () {
+        	      expect([201, 409]).to.include(res.getStatus());
+                    });
+                    test("if created, account has id and name HDFSC", function () {
+                      if (res.getStatus() === 201) {
+                        const body = res.getBody();
+          		expect(body).to.have.property("id").that.is.a("string");
+                        expect(body).to.have.property("name", "HDFSC");
+                        expect(body).to.have.property("is_archived", false);
+                      }
+                    });
+                    test("if conflict, has ERR_ACCOUNT_EXISTS", function () {
+          		if (res.getStatus() === 409) {
+                        expect(res.getBody().code).to.equal("ERR_ACCOUNT_EXISTS");
+                      }
+                    });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

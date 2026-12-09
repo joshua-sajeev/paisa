@@ -1,0 +1,22 @@
+name: local
+variables:
+  - name: root_url
+    value: http://localhost:8000
+  - name: base_url
+    value: http://localhost:8000/api/v1
+  - name: account_id
+    value: ""
+  - name: hdfc_account_id
+    value: ""
+  - name: sbi_account_id
+    value: ""
+  - name: fbi_account_id
+    value: ""
+  - name: wallet_account_id
+    value: ""
+  - name: tbd_account_id
+    value: ""
+  - name: jar_id
+    value: ""
+  - name: transaction_id
+    value: ""

@@ -1,0 +1,27 @@
+info:
+  name: create_jar
+  type: http
+  seq: 1
+http:
+  method: POST
+  url: '{{base_url}}/jars'
+  body:
+    type: json
+    data: "{\n  \"name\": \"Bruno Test Jar\",\n  \"allocation_type\": \"FIXED\",\n\
+      \  \"allocation_value\": 5000\n}"
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+runtime:
+  scripts:
+  - type: after-response
+    code: "const data = res.getBody();\nif (data && data.id) {\n  bru.setEnvVar(\"\
+      jar_id\", data.id);\n}"
+  - type: tests
+    code: "test(\"Create jar returns 201\", function () {\n  expect(res.getStatus()).to.equal(201);\n\
+      \  const body = res.getBody();\n  expect(body).to.have.property(\"id\").that.is.a(\"\
+      string\");\n  expect(body).to.have.property(\"name\", \"Bruno Test Jar\");\n\
+      \  expect(body).to.have.property(\"is_archived\", false);\n});"

@@ -4,6 +4,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from backend_python.errors.accounts import (
+    AccountHasTransactionsError,
     AccountNameEmptyError,
     AccountNotFoundError,
     ArchivedAccountCannotBePrimaryError,
@@ -156,8 +157,14 @@ class AccountService:
 
         return AccountRead.model_validate(account)
 
-    # TODO: implement after txn domain is done
-    # def delete_account(self, account_id: UUID) -> None:
+    def delete_account(self, account_id: UUID) -> None:
+        account = self.repository.get_by_id(account_id)
+        if account is None:
+            raise AccountNotFoundError()
+        if self.repository.has_transactions(account_id):
+            raise AccountHasTransactionsError()
+        self.repository.delete(account)
+        self.db.commit()
 
     def _ensure_name_available(
         self,

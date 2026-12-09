@@ -1,0 +1,19 @@
+info:
+  name: 10_archive_primary_hdfc_400
+  type: http
+  seq: 11
+http:
+  method: POST
+  url: '{{base_url}}/accounts/{{hdfc_account_id}}/archive'
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+runtime:
+  scripts:
+  - type: tests
+    code: "test(\"Archiving primary account returns 400\", function () {\n  expect(res.getStatus()).to.equal(400);\n\
+      \  expect(res.getBody()).to.have.property(\"code\", \"ERR_INVALID_INPUT\");\n\
+      });"

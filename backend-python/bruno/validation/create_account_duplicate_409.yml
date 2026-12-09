@@ -1,0 +1,22 @@
+info:
+  name: create_account_duplicate_409
+  type: http
+  seq: 4
+http:
+  method: POST
+  url: '{{base_url}}/accounts'
+  body:
+    type: json
+    data: "{\n  \"name\": \"Bruno Test Account Updated\"\n}"
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+runtime:
+  scripts:
+  - type: tests
+    code: "test(\"Duplicate account name returns 409\", function () {\n  expect(res.getStatus()).to.equal(409);\n\
+      \  expect(res.getBody()).to.have.property(\"code\", \"ERR_ACCOUNT_EXISTS\");\n\
+      });"

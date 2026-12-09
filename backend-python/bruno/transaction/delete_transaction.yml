@@ -1,0 +1,18 @@
+info:
+  name: delete_transaction
+  type: http
+  seq: 5
+http:
+  method: DELETE
+  url: '{{base_url}}/transactions/{{transaction_id}}'
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+runtime:
+  scripts:
+  - type: tests
+    code: "test(\"Delete transaction returns 204\", function () {\n  expect(res.getStatus()).to.equal(204);\n\
+      });"

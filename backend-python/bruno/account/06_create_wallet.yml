@@ -1,0 +1,29 @@
+info:
+  name: 06_create_wallet
+  type: http
+  seq: 7
+http:
+  method: POST
+  url: '{{base_url}}/accounts'
+  body:
+    type: json
+    data: "{\n  \"name\": \"Wallet\",\n  \"icon_key\": \"wallet\"\n}"
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+runtime:
+  scripts:
+  - type: after-response
+    code: "const data = res.getBody();\nif (data && data.id) {\n  bru.setEnvVar(\"\
+      wallet_account_id\", data.id);\n}"
+  - type: tests
+    code: "test(\"status code is 201 or 409\", function () {\n  expect([201, 409]).to.include(res.getStatus());\n\
+      });\ntest(\"if created, account has id and name Wallet\", function () {\n  if\
+      \ (res.getStatus() === 201) {\n    const body = res.getBody();\n    expect(body).to.have.property(\"\
+      id\").that.is.a(\"string\");\n    expect(body).to.have.property(\"name\", \"\
+      Wallet\");\n  }\n});\ntest(\"if conflict, has ERR_ACCOUNT_EXISTS\", function\
+      \ () {\n  if (res.getStatus() === 409) {\n    expect(res.getBody().code).to.equal(\"\
+      ERR_ACCOUNT_EXISTS\");\n  }\n});"

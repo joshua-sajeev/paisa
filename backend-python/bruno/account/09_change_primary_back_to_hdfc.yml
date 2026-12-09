@@ -1,0 +1,20 @@
+info:
+  name: 09_change_primary_back_to_hdfc
+  type: http
+  seq: 10
+http:
+  method: POST
+  url: '{{base_url}}/accounts/{{hdfc_account_id}}/primary'
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+runtime:
+  scripts:
+  - type: tests
+    code: "test(\"Change primary back to HDFC returns 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n\
+      \  const body = res.getBody();\n  expect(body).to.have.property(\"id\", bru.getEnvVar(\"\
+      hdfc_account_id\"));\n  expect(body).to.have.property(\"is_primary\", true);\n\
+      });"
