@@ -18,5 +18,13 @@ variables:
     value: ""
   - name: jar_id
     value: ""
+  - name: jar_necessities_id
+    value: ""
+  - name: jar_giving_id
+    value: ""
+  - name: jar_leisure_id
+    value: ""
+  - name: jar_investment_id
+    value: ""
   - name: transaction_id
     value: ""

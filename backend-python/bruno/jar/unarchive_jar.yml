@@ -1,18 +1,24 @@
 info:
   name: unarchive_jar
   type: http
-  seq: 7
+  seq: 10
+
 http:
   method: POST
-  url: '{{base_url}}/jars/{{jar_id}}/unarchive'
+  url: "{{base_url}}/jars/{{jar_id}}/unarchive"
   auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Unarchive jar returns 200", function () {
+          expect(res.getStatus()).to.equal(200);
+          expect(res.getBody()).to.have.property("is_archived", false);
+        });
+
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
-runtime:
-  scripts:
-  - type: tests
-    code: "test(\"Unarchive jar returns 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n\
-      \  expect(res.getBody()).to.have.property(\"is_archived\", false);\n});"

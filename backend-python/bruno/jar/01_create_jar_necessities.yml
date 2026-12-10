@@ -1,0 +1,47 @@
+info:
+  name: 01_create_jar_necessities
+  type: http
+  seq: 1
+http:
+  method: POST
+  url: '{{base_url}}/jars'
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Necessities"
+      }
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const data = res.getBody();
+        if (data && data.id) {
+          bru.setEnvVar("jar_necessities_id", data.id);
+          bru.setEnvVar("jar_id", data.id);
+        }
+    - type: tests
+      code: |-
+        test("status code is 201 or 409", function () {
+          expect([201, 409]).to.include(res.getStatus());
+        });
+        test("if created, jar is Necessities remainder", function () {
+          if (res.getStatus() === 201) {
+            const body = res.getBody();
+            expect(body).to.have.property("id").that.is.a("string");
+            expect(body).to.have.property("name", "Necessities");
+            expect(body).to.have.property("allocation_type", "remainder");
+            expect(body).to.have.property("allocation_value", 0);
+          }
+        });
+        test("if conflict, has ERR_JAR_EXISTS", function () {
+          if (res.getStatus() === 409) {
+            expect(res.getBody().code).to.equal("ERR_JAR_EXISTS");
+          }
+        });

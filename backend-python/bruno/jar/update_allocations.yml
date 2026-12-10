@@ -1,24 +1,36 @@
 info:
   name: update_allocations
   type: http
-  seq: 5
+  seq: 8
+
 http:
   method: PATCH
-  url: '{{base_url}}/jars/allocations'
+  url: "{{base_url}}/jars/allocations"
   body:
     type: json
-    data: "{\n  \"allocations\": [\n    {\n      \"jar_id\": \"{{jar_id}}\",\n   \
-      \   \"allocation_type\": \"REMAINDER\",\n      \"allocation_value\": 0\n   \
-      \ }\n  ]\n}"
+    data: |-
+      {
+        "allocations": [
+          {
+            "id": "{{jar_id}}",
+            "allocation_type": "remainder",
+            "allocation_value": 0
+          }
+        ]
+      }
   auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Update allocations returns 200", function () {
+          expect(res.getStatus()).to.equal(200);
+          expect(res.getBody()).to.have.property("message", "Jar allocations updated successfully");
+        });
+
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
-runtime:
-  scripts:
-  - type: tests
-    code: "test(\"Update allocations returns 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n\
-      \  expect(res.getBody()).to.have.property(\"message\", \"Jar allocations updated\
-      \ successfully\");\n});"

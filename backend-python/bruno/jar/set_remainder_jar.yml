@@ -1,0 +1,33 @@
+info:
+  name: set_remainder_jar
+  type: http
+  seq: 12
+
+http:
+  method: POST
+  url: "{{base_url}}/jars/{{jar_id}}/remainder"
+  body:
+    type: json
+    data: |-
+      {
+        "allocation_value": 10
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Set remainder jar returns 200", function () {
+          expect(res.getStatus()).to.equal(200);
+          const body = res.getBody();
+          expect(body).to.have.property("id", bru.getEnvVar("jar_id"));
+          expect(body).to.have.property("allocation_type", "remainder");
+          expect(body).to.have.property("allocation_value", 0);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
