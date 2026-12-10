@@ -46,19 +46,33 @@ class JarService:
         icon_key = data.icon_key.strip() or "jar"
         if not name:
             raise JarNameEmptyError()
-        self._validate_rule(data.allocation_type, data.allocation_value)
         self._ensure_name_available(name)
 
         jars = [jar for jar in self.repository.get_all() if not jar.is_archived]
+        if jars:
+            if data.allocation_value is None:
+                raise InvalidAllocationValueError(
+                    "allocation_value is required for additional jars"
+                )
+            allocation_type = "percentage"
+            allocation_value = data.allocation_value
+        else:
+            if data.allocation_value is not None:
+                raise InvalidAllocationValueError(
+                    "allocation_value is only valid for additional jars"
+                )
+            allocation_type = "remainder"
+            allocation_value = 0
+        self._validate_rule(allocation_type, allocation_value)
         self._validate_configuration(
             [(jar.allocation_type, jar.allocation_value) for jar in jars]
-            + [(data.allocation_type, data.allocation_value)]
+            + [(allocation_type, allocation_value)]
         )
         jar = Jar(
             name=name,
             icon_key=icon_key,
-            allocation_type=data.allocation_type,
-            allocation_value=data.allocation_value,
+            allocation_type=allocation_type,
+            allocation_value=allocation_value,
             rollover=data.rollover,
         )
         self.repository.add(jar)
@@ -151,6 +165,51 @@ class JarService:
             self._validate_configuration(
                 [(item.allocation_type, item.allocation_value) for item in active]
             )
+        self._commit(jar)
+        return JarRead.model_validate(jar)
+
+    def set_remainder_jar(
+        self, jar_id: UUID, allocation_value: int | None = None
+    ) -> JarRead:
+        jar = self._get_jar(jar_id)
+        if jar.is_archived:
+            raise InvalidJarUpdateError("Cannot set an archived jar as remainder")
+        if jar.allocation_type == "remainder":
+            return JarRead.model_validate(jar)
+
+        if allocation_value is None:
+            raise InvalidAllocationValueError(
+                "allocation_value is required to set a new remainder jar"
+            )
+        self._validate_rule("percentage", allocation_value)
+
+        active_jars = [
+            item for item in self.repository.get_all() if not item.is_archived
+        ]
+        rules: list[tuple[str, int]] = []
+        previous_remainder: Jar | None = None
+        for active in active_jars:
+            if active.id == jar.id:
+                rules.append(("remainder", 0))
+            elif active.allocation_type == "remainder":
+                previous_remainder = active
+                rules.append(("percentage", allocation_value))
+            else:
+                rules.append((active.allocation_type, active.allocation_value))
+
+        if previous_remainder is None:
+            raise MissingRemainderJarError()
+        self._validate_configuration(rules)
+
+        previous_remainder.allocation_type = "percentage"
+        previous_remainder.allocation_value = allocation_value
+        try:
+            self.db.flush()
+        except Exception:
+            self.db.rollback()
+            raise
+        jar.allocation_type = "remainder"
+        jar.allocation_value = 0
         self._commit(jar)
         return JarRead.model_validate(jar)
 

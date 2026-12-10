@@ -44,8 +44,7 @@ class JarDetailsRead(Schema):
 class JarCreate(Schema):
     name: str = Field(max_length=100)
     icon_key: str = Field(default="jar", min_length=1, max_length=50)
-    allocation_type: str
-    allocation_value: int = 0
+    allocation_value: int | None = Field(default=None, ge=1, le=99)
     rollover: bool = True
 
 
@@ -64,3 +63,7 @@ class JarAllocationRuleItem(Schema):
 
 class JarAllocationsReplace(Schema):
     allocations: list[JarAllocationRuleItem]
+
+
+class JarSetRemainder(Schema):
+    allocation_value: int = Field(ge=1, le=99)

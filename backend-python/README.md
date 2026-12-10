@@ -15,3 +15,9 @@ The API serves `/health`, `/api/v1/accounts`, `/api/v1/jars`, and
 `/api/v1/allocations`. Account listings exclude archived accounts by default;
 pass `?include_archived=true` to include them. Route these API paths to Python
 through the local or deployment proxy; keep other `/api/v1` paths on Go.
+
+The first active jar is created as the remainder without an `allocation_value`.
+Creating additional jars requires `allocation_value` from 1 to 99, which sets
+their percentage. To make another jar the remainder, call
+`POST /api/v1/jars/{jar_id}/remainder` with the `allocation_value` percentage
+to assign to the previous remainder.

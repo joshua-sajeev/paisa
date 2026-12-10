@@ -19,6 +19,7 @@ from backend_python.schemas.jar import (
     JarCreate,
     JarDetailsRead,
     JarRead,
+    JarSetRemainder,
     JarSummaryRead,
     JarUpdate,
 )
@@ -133,6 +134,16 @@ def archive_jar(jar_id: UUID, session: SessionDep) -> JarRead:
 @jar_router.post("/{jar_id}/unarchive", response_model=JarRead)
 def unarchive_jar(jar_id: UUID, session: SessionDep) -> JarRead:
     return JarService(session).update_jar(jar_id, JarUpdate(is_archived=False))
+
+
+@jar_router.post("/{jar_id}/remainder", response_model=JarRead)
+def set_remainder_jar(
+    jar_id: UUID,
+    session: SessionDep,
+    data: JarSetRemainder | None = None,
+) -> JarRead:
+    allocation_value = data.allocation_value if data is not None else None
+    return JarService(session).set_remainder_jar(jar_id, allocation_value)
 
 
 @allocation_router.get(
