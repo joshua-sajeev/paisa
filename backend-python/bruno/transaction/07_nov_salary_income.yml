@@ -1,0 +1,33 @@
+info:
+  name: nov_salary_income
+  type: http
+  seq: 7
+http:
+  method: POST
+  url: '{{base_url}}/transactions'
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Salary (Nov)",
+        "type": "income",
+        "category": "other",
+        "to_account_id": "{{hdfc_account_id}}",
+        "amount": 2500000,
+        "occurred_at": "2026-11-01T09:00:00+05:30",
+        "is_master_income": true
+      }
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Create Nov salary income returns 201", function () {
+          expect(res.getStatus()).to.equal(201);
+          expect(res.getBody()).to.have.property("amount", 2500000);
+        });

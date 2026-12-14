@@ -26,5 +26,7 @@ variables:
     value: ""
   - name: jar_investment_id
     value: ""
+  - name: jar_edit_delete_id
+    value: ""
   - name: transaction_id
     value: ""

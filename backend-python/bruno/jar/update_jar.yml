@@ -5,12 +5,12 @@ info:
 
 http:
   method: PATCH
-  url: "{{base_url}}/jars/{{jar_id}}"
+  url: "{{base_url}}/jars/{{jar_edit_delete_id}}"
   body:
     type: json
     data: |-
       {
-        "name": "Investment"
+        "name": "Edit and Delete Check Updated"
       }
   auth: inherit
 

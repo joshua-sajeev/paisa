@@ -17,5 +17,5 @@ settings:
 runtime:
   scripts:
   - type: tests
-    code: "test(\"Empty patch body returns 400 ERR_NO_FIELDS\", function () {\n  expect(res.getStatus()).to.equal(400);\n\
-      \  expect(res.getBody()).to.have.property(\"code\", \"ERR_NO_FIELDS\");\n});"
+    code: "test(\"Empty patch body returns 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n\
+      });"

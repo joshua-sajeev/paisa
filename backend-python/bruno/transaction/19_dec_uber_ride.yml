@@ -1,0 +1,34 @@
+info:
+  name: dec_uber_ride
+  type: http
+  seq: 19
+http:
+  method: POST
+  url: '{{base_url}}/transactions'
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Uber Ride",
+        "type": "expense",
+        "category": "transport",
+        "from_account_id": "{{hdfc_account_id}}",
+        "jar_id": "{{jar_leisure_id}}",
+        "amount": 32000,
+        "occurred_at": "2026-12-07T20:10:00+05:30",
+        "is_master_income": false
+      }
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Create Dec Uber ride returns 201", function () {
+          expect(res.getStatus()).to.equal(201);
+          expect(res.getBody()).to.have.property("amount", 32000);
+        });

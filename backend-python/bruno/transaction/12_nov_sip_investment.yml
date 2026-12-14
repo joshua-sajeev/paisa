@@ -1,0 +1,34 @@
+info:
+  name: nov_sip_investment
+  type: http
+  seq: 12
+http:
+  method: POST
+  url: '{{base_url}}/transactions'
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Mutual Fund SIP (Nov)",
+        "type": "expense",
+        "category": "investment",
+        "from_account_id": "{{hdfc_account_id}}",
+        "jar_id": "{{jar_investment_id}}",
+        "amount": 250000,
+        "occurred_at": "2026-11-25T09:30:00+05:30",
+        "is_master_income": false
+      }
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Create Nov SIP investment returns 201", function () {
+          expect(res.getStatus()).to.equal(201);
+          expect(res.getBody()).to.have.property("amount", 250000);
+        });

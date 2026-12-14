@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: "{{base_url}}/jars/{{jar_id}}/archive"
+  url: "{{base_url}}/jars/{{jar_edit_delete_id}}/archive"
   auth: inherit
 
 runtime:

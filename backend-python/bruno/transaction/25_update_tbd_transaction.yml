@@ -1,0 +1,35 @@
+info:
+  name: update_tbd_transaction
+  type: http
+  seq: 25
+http:
+  method: PATCH
+  url: '{{base_url}}/transactions/{{transaction_id}}'
+  body:
+    type: json
+    data: |-
+      {
+        "name": "TBD Expense Updated",
+        "category": "entertainment",
+        "from_account_id": "{{hdfc_account_id}}",
+        "jar_id": "{{jar_leisure_id}}",
+        "amount": 30000,
+        "occurred_at": "2026-12-14T11:30:00+05:30",
+        "is_master_income": false
+      }
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Update TBD transaction returns 200", function () {
+          expect(res.getStatus()).to.equal(200);
+          const body = res.getBody();
+          expect(body).to.have.property("name", "TBD Expense Updated");
+          expect(body).to.have.property("amount", 30000);
+        });

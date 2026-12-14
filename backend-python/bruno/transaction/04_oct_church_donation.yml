@@ -1,0 +1,34 @@
+info:
+  name: oct_church_donation
+  type: http
+  seq: 4
+http:
+  method: POST
+  url: '{{base_url}}/transactions'
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Church Donation (Oct)",
+        "type": "expense",
+        "category": "donation",
+        "from_account_id": "{{hdfc_account_id}}",
+        "jar_id": "{{jar_giving_id}}",
+        "amount": 100000,
+        "occurred_at": "2026-10-11T10:00:00+05:30",
+        "is_master_income": false
+      }
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Create Oct church donation returns 201", function () {
+          expect(res.getStatus()).to.equal(201);
+          expect(res.getBody()).to.have.property("amount", 100000);
+        });

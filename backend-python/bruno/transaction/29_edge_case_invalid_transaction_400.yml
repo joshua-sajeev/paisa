@@ -1,0 +1,33 @@
+info:
+  name: 29_edge_case_invalid_transaction_400
+  type: http
+  seq: 29
+
+http:
+  method: POST
+  url: "{{base_url}}/transactions"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Invalid Type Test",
+        "type": "invalid_type",
+        "category": "other",
+        "from_account_id": "{{hdfc_account_id}}",
+        "amount": 1000
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Invalid transaction type returns 422", function () {
+          expect(res.getStatus()).to.equal(422);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

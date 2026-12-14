@@ -1,7 +1,7 @@
 info:
-  name: delete_transaction
+  name: delete_tbd_transaction
   type: http
-  seq: 5
+  seq: 26
 http:
   method: DELETE
   url: '{{base_url}}/transactions/{{transaction_id}}'
@@ -13,6 +13,8 @@ settings:
   maxRedirects: 5
 runtime:
   scripts:
-  - type: tests
-    code: "test(\"Delete transaction returns 204\", function () {\n  expect(res.getStatus()).to.equal(204);\n\
-      });"
+    - type: tests
+      code: |-
+        test("Delete TBD transaction returns 204", function () {
+          expect(res.getStatus()).to.equal(204);
+        });

@@ -10,7 +10,7 @@ http:
     type: json
     data: |-
       {
-        "name": "Investment-1",
+        "name": "Investment",
         "allocation_value": 13
       }
   auth: inherit
@@ -33,7 +33,7 @@ runtime:
           if (res.getStatus() === 201) {
             const body = res.getBody();
             expect(body).to.have.property("id").that.is.a("string");
-            expect(body).to.have.property("name", "Investment-1");
+            expect(body).to.have.property("name", "Investment");
             expect(body).to.have.property("allocation_type", "percentage");
             expect(body).to.have.property("allocation_value", 13);
           }

@@ -7,7 +7,7 @@ http:
   url: '{{base_url}}/accounts'
   body:
     type: json
-    data: "{\n  \"name\": \"Bruno Test Account Updated\"\n}"
+    data: "{\n  \"name\": \"HDFC\"\n}"
   auth: inherit
 settings:
   encodeUrl: true

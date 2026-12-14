@@ -1,0 +1,50 @@
+info:
+  name: 05_create_jar_edit_delete
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{base_url}}/jars"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Edit and Delete Check",
+        "allocation_value": 5
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const data = res.getBody();
+        if (data && data.id) {
+          bru.setEnvVar("jar_edit_delete_id", data.id);
+        }
+    - type: tests
+      code: |-
+        test("Create edit/delete jar returns 201 or 409", function () {
+          expect([201, 409]).to.include(res.getStatus());
+        });
+        test("if created, jar is Edit and Delete Check", function () {
+          if (res.getStatus() === 201) {
+            const body = res.getBody();
+            expect(body).to.have.property("id").that.is.a("string");
+            expect(body).to.have.property("name", "Edit and Delete Check");
+            expect(body).to.have.property("allocation_type", "percentage");
+            expect(body).to.have.property("allocation_value", 5);
+          }
+        });
+        test("if conflict, has ERR_JAR_EXISTS", function () {
+          if (res.getStatus() === 409) {
+            expect(res.getBody().code).to.equal("ERR_JAR_EXISTS");
+          }
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

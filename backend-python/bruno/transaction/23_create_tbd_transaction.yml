@@ -1,0 +1,42 @@
+info:
+  name: create_tbd_transaction
+  type: http
+  seq: 23
+http:
+  method: POST
+  url: '{{base_url}}/transactions'
+  body:
+    type: json
+    data: |-
+      {
+        "name": "TBD Expense",
+        "type": "expense",
+        "category": "other",
+        "from_account_id": "{{hdfc_account_id}}",
+        "jar_id": "{{jar_leisure_id}}",
+        "amount": 25000,
+        "occurred_at": "2026-12-14T11:00:00+05:30",
+        "is_master_income": false
+      }
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const data = res.getBody();
+        if (data && data.id) {
+          bru.setEnvVar("transaction_id", data.id);
+        }
+    - type: tests
+      code: |-
+        test("Create TBD transaction returns 201", function () {
+          expect(res.getStatus()).to.equal(201);
+          const body = res.getBody();
+          expect(body).to.have.property("id").that.is.a("string");
+          expect(body).to.have.property("amount", 25000);
+        });
