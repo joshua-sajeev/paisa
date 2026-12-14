@@ -254,7 +254,7 @@ async def validation_error_handler(
             "code": "ERR_INVALID_INPUT",
         }
 
-    return JSONResponse(status_code=400, content=body)
+    return JSONResponse(status_code=422, content=body)
 
 
 @app.exception_handler(HTTPException)
