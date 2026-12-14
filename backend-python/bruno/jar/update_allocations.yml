@@ -12,9 +12,24 @@ http:
       {
         "allocations": [
           {
-            "id": "{{jar_id}}",
+            "id": "{{jar_necessities_id}}",
             "allocation_type": "remainder",
             "allocation_value": 0
+          },
+          {
+            "id": "{{jar_giving_id}}",
+            "allocation_type": "percentage",
+            "allocation_value": 10
+          },
+          {
+            "id": "{{jar_leisure_id}}",
+            "allocation_type": "percentage",
+            "allocation_value": 10
+          },
+          {
+            "id": "{{jar_investment_id}}",
+            "allocation_type": "percentage",
+            "allocation_value": 13
           }
         ]
       }
