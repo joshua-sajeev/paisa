@@ -1,5 +1,7 @@
-from datetime import datetime
+from calendar import monthrange
+from datetime import datetime, timedelta
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -10,6 +12,7 @@ from backend_python.errors.jars import (
     InvalidAllocationTypeError,
     InvalidAllocationValueError,
     InvalidJarUpdateError,
+    JarHasRemainingBalanceError,
     JarNameEmptyError,
     JarNotFoundError,
     MissingRemainderJarError,
@@ -33,6 +36,8 @@ from backend_python.schemas.jar_allocation import (
     AllocationMonthlySummaryRead,
     JarAllocationHistoryItem,
 )
+
+IST = ZoneInfo("Asia/Kolkata")
 
 
 class JarService:
@@ -138,6 +143,15 @@ class JarService:
         updates = data.model_dump(exclude_unset=True, exclude_none=True)
         if not updates:
             raise InvalidJarUpdateError("At least one field must be provided")
+        if updates.get("is_archived") and not jar.is_archived:
+            now = datetime.now(IST)
+            start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+            end = start + timedelta(days=monthrange(now.year, now.month)[1])
+            summary = next(
+                item for item in self.list_jars(start, end) if item.id == jar_id
+            )
+            if summary.available_amount != 0:
+                raise JarHasRemainingBalanceError()
         if "name" in updates:
             name = (updates["name"] or "").strip()
             if not name:

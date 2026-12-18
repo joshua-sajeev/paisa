@@ -7,6 +7,11 @@ class JarNotFoundError(JarError):
         super().__init__(message)
 
 
+class JarHasRemainingBalanceError(JarError):
+    def __init__(self, message: str = "Cannot archive a jar with remaining balance"):
+        super().__init__(message)
+
+
 class DuplicateJarNameError(JarError):
     def __init__(self, message: str = "Jar name already exists"):
         super().__init__(message)

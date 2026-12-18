@@ -26,6 +26,7 @@ from backend_python.errors.jars import (
     InvalidJarUpdateError,
     InvalidMonthError,
     JarError,
+    JarHasRemainingBalanceError,
     JarNameEmptyError,
     JarNotFoundError,
     MissingRemainderJarError,
@@ -111,6 +112,13 @@ async def jar_error_handler(
             "NOT_FOUND",
             "ERR_JAR_NOT_FOUND",
             "Jar not found",
+        )
+    elif isinstance(exc, JarHasRemainingBalanceError):
+        status_code, error, code, message = (
+            409,
+            "CONFLICT",
+            "ERR_JAR_HAS_BALANCE",
+            str(exc),
         )
     elif isinstance(exc, DuplicateJarNameError):
         status_code, error, code, message = (
