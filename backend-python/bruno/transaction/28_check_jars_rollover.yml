@@ -1,16 +1,13 @@
 info:
   name: check_jars_rollover
   type: http
-  seq: 28
+  seq: 27
+
 http:
   method: GET
-  url: '{{base_url}}/jars'
+  url: "{{base_url}}/jars"
   auth: inherit
-settings:
-  encodeUrl: true
-  timeout: 0
-  followRedirects: true
-  maxRedirects: 5
+
 runtime:
   scripts:
     - type: tests
@@ -23,3 +20,9 @@ runtime:
             expect(jar.available_amount).to.be.at.least(0);
           }
         });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

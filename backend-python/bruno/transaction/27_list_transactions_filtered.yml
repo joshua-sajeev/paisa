@@ -1,16 +1,13 @@
 info:
   name: list_transactions_filtered
   type: http
-  seq: 27
+  seq: 26
+
 http:
   method: GET
-  url: '{{base_url}}/transactions?from_date=2026-10-01&to_date=2026-12-14&type=expense&limit=50'
+  url: "{{base_url}}/transactions?from_date=2026-10-01&to_date=2026-12-14&type=expense&limit=50"
   auth: inherit
-settings:
-  encodeUrl: true
-  timeout: 0
-  followRedirects: true
-  maxRedirects: 5
+
 runtime:
   scripts:
     - type: tests
@@ -21,3 +18,9 @@ runtime:
           expect(body).to.have.property("transactions").that.is.an("array");
           expect(body).to.have.property("total").that.is.a("number");
         });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

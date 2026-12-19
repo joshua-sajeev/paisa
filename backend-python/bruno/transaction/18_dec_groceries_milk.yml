@@ -1,10 +1,11 @@
 info:
   name: dec_groceries_milk
   type: http
-  seq: 18
+  seq: 17
+
 http:
   method: POST
-  url: '{{base_url}}/transactions'
+  url: "{{base_url}}/transactions"
   body:
     type: json
     data: |-
@@ -19,11 +20,7 @@ http:
         "is_master_income": false
       }
   auth: inherit
-settings:
-  encodeUrl: true
-  timeout: 0
-  followRedirects: true
-  maxRedirects: 5
+
 runtime:
   scripts:
     - type: tests
@@ -32,3 +29,9 @@ runtime:
           expect(res.getStatus()).to.equal(201);
           expect(res.getBody()).to.have.property("amount", 120000);
         });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

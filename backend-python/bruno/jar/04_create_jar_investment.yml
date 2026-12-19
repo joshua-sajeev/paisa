@@ -1,7 +1,7 @@
 info:
   name: 04_create_jar_investment
   type: http
-  seq: 6
+  seq: 7
 
 http:
   method: POST

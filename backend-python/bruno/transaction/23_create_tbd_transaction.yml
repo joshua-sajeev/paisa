@@ -1,10 +1,11 @@
 info:
   name: create_tbd_transaction
   type: http
-  seq: 23
+  seq: 22
+
 http:
   method: POST
-  url: '{{base_url}}/transactions'
+  url: "{{base_url}}/transactions"
   body:
     type: json
     data: |-
@@ -19,11 +20,7 @@ http:
         "is_master_income": false
       }
   auth: inherit
-settings:
-  encodeUrl: true
-  timeout: 0
-  followRedirects: true
-  maxRedirects: 5
+
 runtime:
   scripts:
     - type: after-response
@@ -40,3 +37,9 @@ runtime:
           expect(body).to.have.property("id").that.is.a("string");
           expect(body).to.have.property("amount", 25000);
         });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

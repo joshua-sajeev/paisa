@@ -1,7 +1,7 @@
 info:
   name: 29_edge_case_invalid_transaction_400
   type: http
-  seq: 29
+  seq: 28
 
 http:
   method: POST

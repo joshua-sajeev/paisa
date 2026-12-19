@@ -13,6 +13,16 @@ settings:
   maxRedirects: 5
 runtime:
   scripts:
-  - type: tests
-    code: "test(\"Get HDFC account statement returns 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n\
-      \  expect(res.getBody()).to.be.an(\"object\");\n});"
+    - type: tests
+      code: |-
+        test("Get HDFC account statement returns 200", function () {
+          expect(res.getStatus()).to.equal(200);
+          const body = res.getBody();
+          expect(body).to.be.an("object");
+          expect(body).to.have.property("account");
+          expect(body.account).to.have.property("id", bru.getEnvVar("hdfc_account_id"));
+          expect(body).to.have.property("transactions").that.is.an("array");
+          expect(body).to.have.property("total").that.is.a("number");
+          expect(body).to.have.property("summary").that.is.an("object");
+          expect(body.summary).to.have.all.keys("inflow", "outflow", "net");
+        });

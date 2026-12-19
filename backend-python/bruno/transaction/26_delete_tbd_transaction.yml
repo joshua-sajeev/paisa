@@ -1,16 +1,13 @@
 info:
   name: delete_tbd_transaction
   type: http
-  seq: 26
+  seq: 25
+
 http:
   method: DELETE
-  url: '{{base_url}}/transactions/{{transaction_id}}'
+  url: "{{base_url}}/transactions/{{transaction_id}}"
   auth: inherit
-settings:
-  encodeUrl: true
-  timeout: 0
-  followRedirects: true
-  maxRedirects: 5
+
 runtime:
   scripts:
     - type: tests
@@ -18,3 +15,9 @@ runtime:
         test("Delete TBD transaction returns 204", function () {
           expect(res.getStatus()).to.equal(204);
         });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
