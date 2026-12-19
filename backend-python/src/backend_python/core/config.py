@@ -19,3 +19,8 @@ DATABASE_URL = (
     f"@{DB_HOST}:{DB_PORT}/{DB_NAME}"
     f"?sslmode={DB_SSLMODE}"
 )
+
+_raw_pin_hash = os.getenv("APP_PIN_HASH")
+if not _raw_pin_hash:
+    raise ValueError("APP_PIN_HASH environment variable is required")
+APP_PIN_HASH: str = _raw_pin_hash
