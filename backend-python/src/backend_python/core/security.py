@@ -16,3 +16,7 @@ def verify_pin(pin: str) -> None:
         _ph.verify(APP_PIN_HASH, pin)
     except VerifyMismatchError as exc:
         raise InvalidPinError("Invalid PIN") from exc
+
+
+def generate_session_token() -> str:
+    return secrets.token_urlsafe(32)
