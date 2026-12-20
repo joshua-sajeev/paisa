@@ -25,3 +25,5 @@ if not _raw_pin_hash:
     raise ValueError("APP_PIN_HASH environment variable is required")
 APP_PIN_HASH: str = _raw_pin_hash
 SESSION_TTL_MINUTES = int(os.getenv("SESSION_TTL_MINUTES", 3))
+LOGIN_RATE_BURST = int(os.getenv("LOGIN_RATE_BURST", 3))
+LOGIN_RATE_PER_MINUTE = int(os.getenv("LOGIN_RATE_PER_MINUTE", 3))
