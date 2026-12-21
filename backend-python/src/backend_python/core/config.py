@@ -20,10 +20,16 @@ DATABASE_URL = (
     f"?sslmode={DB_SSLMODE}"
 )
 
+DEMO_MODE = os.getenv("DEMO_MODE", "false").lower() == "true"
+
 _raw_pin_hash = os.getenv("APP_PIN_HASH")
-if not _raw_pin_hash:
+if not DEMO_MODE and not _raw_pin_hash:
     raise ValueError("APP_PIN_HASH environment variable is required")
-APP_PIN_HASH: str = _raw_pin_hash
-SESSION_TTL_MINUTES = int(os.getenv("SESSION_TTL_MINUTES", 3))
-LOGIN_RATE_BURST = int(os.getenv("LOGIN_RATE_BURST", 3))
-LOGIN_RATE_PER_MINUTE = int(os.getenv("LOGIN_RATE_PER_MINUTE", 3))
+APP_PIN_HASH: str = _raw_pin_hash or ""
+SESSION_TTL_MINUTES = int(os.getenv("SESSION_TTL_MINUTES", "30"))
+
+LOGIN_RATE_BURST = int(os.getenv("LOGIN_RATE_BURST", "5"))
+LOGIN_RATE_PER_MINUTE = int(os.getenv("LOGIN_RATE_PER_MINUTE", "5"))
+
+COOKIE_SAMESITE = os.getenv("COOKIE_SAMESITE", "lax").lower()
+COOKIE_SECURE = os.getenv("COOKIE_SECURE", "true").lower() == "true"

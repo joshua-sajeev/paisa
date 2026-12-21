@@ -2,7 +2,7 @@ import logging
 import os
 
 import uvicorn
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
@@ -16,6 +16,13 @@ from backend_python.errors.accounts import (
     DuplicateAccountNameError,
     InvalidAccountUpdateError,
     PrimaryAccountAlreadyExistsError,
+)
+from backend_python.errors.auth import (
+    AuthError,
+    AuthRequiredError,
+    InvalidPinError,
+    InvalidSessionError,
+    RateLimitExceededError,
 )
 from backend_python.errors.jars import (
     DuplicateJarNameError,
@@ -38,22 +45,92 @@ from backend_python.errors.transactions import (
     TransactionError,
     TransactionNotFoundError,
 )
+from backend_python.middleware.auth import require_auth
 from backend_python.routers.account import account_router
+from backend_python.routers.auth import auth_router
 from backend_python.routers.jar import allocation_router, jar_router
 from backend_python.routers.transaction import statement_router, transaction_router
 
 logger = logging.getLogger(__name__)
 app = FastAPI(title="Paisa API")
-app.include_router(account_router, prefix="/api/v1")
-app.include_router(jar_router, prefix="/api/v1")
-app.include_router(allocation_router, prefix="/api/v1")
-app.include_router(transaction_router, prefix="/api/v1")
-app.include_router(statement_router, prefix="/api/v1")
+app.include_router(auth_router, prefix="/api/v1")
+app.include_router(
+    account_router,
+    prefix="/api/v1",
+    dependencies=[Depends(require_auth)],
+)
+app.include_router(
+    jar_router,
+    prefix="/api/v1",
+    dependencies=[Depends(require_auth)],
+)
+app.include_router(
+    allocation_router,
+    prefix="/api/v1",
+    dependencies=[Depends(require_auth)],
+)
+app.include_router(
+    transaction_router,
+    prefix="/api/v1",
+    dependencies=[Depends(require_auth)],
+)
+app.include_router(
+    statement_router,
+    prefix="/api/v1",
+    dependencies=[Depends(require_auth)],
+)
 
 
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.exception_handler(AuthError)
+async def auth_error_handler(
+    _request: Request,
+    exc: AuthError,
+) -> JSONResponse:
+    if isinstance(exc, AuthRequiredError):
+        status_code, error, code, message = (
+            401,
+            "UNAUTHORIZED",
+            "ERR_AUTH_REQUIRED",
+            "Authentication required",
+        )
+    elif isinstance(exc, InvalidSessionError):
+        status_code, error, code, message = (
+            401,
+            "UNAUTHORIZED",
+            "ERR_INVALID_SESSION",
+            "Invalid or expired session",
+        )
+    elif isinstance(exc, InvalidPinError):
+        status_code, error, code, message = (
+            401,
+            "UNAUTHORIZED",
+            "ERR_INVALID_CREDENTIALS",
+            "Invalid credentials",
+        )
+    elif isinstance(exc, RateLimitExceededError):
+        status_code, error, code, message = (
+            429,
+            "RATE_LIMITED",
+            "ERR_RATE_LIMITED",
+            "Too many requests",
+        )
+    else:
+        status_code, error, code, message = (
+            401,
+            "UNAUTHORIZED",
+            "ERR_AUTH_REQUIRED",
+            "Authentication failed",
+        )
+
+    return JSONResponse(
+        status_code=status_code,
+        content={"error": error, "message": message, "code": code},
+    )
 
 
 @app.exception_handler(AccountError)
