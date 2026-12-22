@@ -17,6 +17,7 @@ from backend_python.errors.accounts import (
     InvalidAccountUpdateError,
     PrimaryAccountAlreadyExistsError,
 )
+from backend_python.core.config import DEMO_MODE
 from backend_python.errors.auth import (
     AuthError,
     AuthRequiredError,
@@ -52,6 +53,8 @@ from backend_python.routers.jar import allocation_router, jar_router
 from backend_python.routers.transaction import statement_router, transaction_router
 
 logger = logging.getLogger(__name__)
+if DEMO_MODE:
+    logger.warning("Running in DEMO_MODE: authentication is disabled")
 app = FastAPI(title="Paisa API")
 app.include_router(auth_router, prefix="/api/v1")
 app.include_router(
