@@ -1,0 +1,23 @@
+info:
+  name: get_demo_mode
+  type: http
+  seq: 1
+http:
+  method: GET
+  url: '{{base_url}}/demo/mode'
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Get demo mode returns 200 with enabled boolean", function () {
+          expect(res.getStatus()).to.equal(200);
+          const body = res.getBody();
+          expect(body).to.have.property("enabled");
+          expect(body.enabled).to.be.a("boolean");
+        });

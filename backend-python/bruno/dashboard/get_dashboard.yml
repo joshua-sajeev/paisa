@@ -1,0 +1,26 @@
+info:
+  name: get_dashboard
+  type: http
+  seq: 1
+http:
+  method: GET
+  url: '{{base_url}}/dashboard'
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Get dashboard returns 200 with expected sections", function () {
+          expect(res.getStatus()).to.equal(200);
+          const body = res.getBody();
+          expect(body).to.have.property("summary");
+          expect(body).to.have.property("accounts");
+          expect(body).to.have.property("jars");
+          expect(body).to.have.property("goals");
+          expect(body).to.have.property("recent_transactions");
+        });
