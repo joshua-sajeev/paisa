@@ -1,0 +1,21 @@
+info:
+  name: invalid_login
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{base_url}}/login"
+  body:
+    type: json
+    data: |-
+      {
+        "pin" : "456465"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
