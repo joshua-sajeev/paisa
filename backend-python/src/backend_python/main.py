@@ -1,10 +1,14 @@
+import asyncio
 import logging
 import os
+import urllib.request
+from contextlib import asynccontextmanager
 
 import uvicorn
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy import text
 
 from backend_python.errors.accounts import (
     AccountError,
@@ -18,6 +22,8 @@ from backend_python.errors.accounts import (
     PrimaryAccountAlreadyExistsError,
 )
 from backend_python.core.config import DEMO_MODE
+from backend_python.db.session import engine
+from backend_python.services.demo_seed import is_demo_stale, reset_and_seed_demo_data
 from backend_python.errors.auth import (
     AuthError,
     AuthRequiredError,
@@ -49,14 +55,51 @@ from backend_python.errors.transactions import (
 from backend_python.middleware.auth import require_auth
 from backend_python.routers.account import account_router
 from backend_python.routers.auth import auth_router
+from backend_python.routers.dashboard import dashboard_router
+from backend_python.routers.demo import demo_router
 from backend_python.routers.jar import allocation_router, jar_router
 from backend_python.routers.transaction import statement_router, transaction_router
 
 logger = logging.getLogger(__name__)
 if DEMO_MODE:
     logger.warning("Running in DEMO_MODE: authentication is disabled")
-app = FastAPI(title="Paisa API")
+
+
+async def _keep_alive_loop(url: str, interval_seconds: int = 720) -> None:
+    while True:
+        await asyncio.sleep(interval_seconds)
+        try:
+            await asyncio.to_thread(urllib.request.urlopen, url, timeout=10)
+        except Exception as exc:
+            logger.debug("Keep-alive ping failed: %s", exc)
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    if DEMO_MODE:
+        with engine.begin() as conn:
+            if is_demo_stale(conn):
+                logger.info("Demo data stale or empty; resetting and seeding.")
+                reset_and_seed_demo_data(conn)
+
+    keep_alive_task: asyncio.Task[None] | None = None
+    external_url = os.getenv("RENDER_EXTERNAL_URL", "").rstrip("/")
+    keep_alive_enabled = os.getenv("KEEP_ALIVE_ENABLED", "false").lower() == "true"
+    if external_url or keep_alive_enabled:
+        port = os.getenv("PORT", "8000")
+        target = f"{external_url}/health" if external_url else f"http://127.0.0.1:{port}/health"
+        keep_alive_task = asyncio.create_task(_keep_alive_loop(target))
+
+    try:
+        yield
+    finally:
+        if keep_alive_task is not None:
+            keep_alive_task.cancel()
+
+
+app = FastAPI(title="Paisa API", lifespan=lifespan)
 app.include_router(auth_router, prefix="/api/v1")
+app.include_router(demo_router, prefix="/api/v1")
 app.include_router(
     account_router,
     prefix="/api/v1",
@@ -82,10 +125,17 @@ app.include_router(
     prefix="/api/v1",
     dependencies=[Depends(require_auth)],
 )
+app.include_router(
+    dashboard_router,
+    prefix="/api/v1",
+    dependencies=[Depends(require_auth)],
+)
 
 
 @app.get("/health")
 def health() -> dict[str, str]:
+    with engine.connect() as conn:
+        conn.execute(text("SELECT 1"))
     return {"status": "ok"}
 
 
