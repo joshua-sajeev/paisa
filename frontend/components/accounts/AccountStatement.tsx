@@ -61,6 +61,7 @@ export default function AccountStatement({
   const [minAmount, setMinAmount] = useState("");
   const [maxAmount, setMaxAmount] = useState("");
   const [page, setPage] = useState(1);
+  const [cursorStack, setCursorStack] = useState<(string | null)[]>([null]);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -75,12 +76,13 @@ export default function AccountStatement({
       try {
         const params = new URLSearchParams({
           limit: String(PAGE_SIZE),
-          offset: String((page - 1) * PAGE_SIZE),
         });
+        const currentCursor = cursorStack[page - 1] ?? null;
+        if (currentCursor) params.set("cursor", currentCursor);
         if (search.trim()) params.set("search", search.trim());
         if (filter !== "all") params.set("type", filter);
         if (categoryFilter !== "all") params.set("category", categoryFilter);
-        if (jarFilter !== "all") params.set("jar_name", jarFilter);
+        if (jarFilter !== "all") params.set("jar_id", jarFilter);
         if (dateRange) {
           params.set("from_date", dateRange.start);
           params.set("to_date", dateRange.end);
@@ -137,21 +139,38 @@ export default function AccountStatement({
     return () => {
       cancelled = true;
     };
-  }, [accountId, page, search, filter, jarFilter, categoryFilter, minAmount, maxAmount, dateRange]);
+  }, [accountId, page, cursorStack, search, filter, jarFilter, categoryFilter, minAmount, maxAmount, dateRange]);
+
+  function resetPagination() {
+    setPage(1);
+    setCursorStack([null]);
+  }
+
+  function handlePageChange(nextPage: number) {
+    if (nextPage > page && transactions.length > 0) {
+      const nextCursor = transactions[transactions.length - 1].id;
+      setCursorStack((prev) => {
+        const copy = prev.slice(0, page);
+        copy[page] = nextCursor;
+        return copy;
+      });
+    }
+    setPage(nextPage);
+  }
 
   function handleJarFilter(value: string) {
     setJarFilter(value);
-    setPage(1);
+    resetPagination();
   }
 
   function handleCategoryFilter(value: string) {
     setCategoryFilter(value);
-    setPage(1);
+    resetPagination();
   }
 
   function handleMinAmount(value: string) {
     setMinAmount(value);
-    setPage(1);
+    resetPagination();
   }
 
   function handleMaxAmount(value: string) {
@@ -250,7 +269,7 @@ export default function AccountStatement({
           totalPages={totalPages}
           total={total}
           pageSize={PAGE_SIZE}
-          onPageChange={setPage}
+          onPageChange={handlePageChange}
         />
       </div>
     </main>

@@ -82,6 +82,7 @@ class StatementTransactionRead(Schema):
     type: TransactionType
     category: TransactionCategory
     jar_name: str | None
+    account: str | None = None
     amount: int
     balance_after: int
     day_closing_balance: int
