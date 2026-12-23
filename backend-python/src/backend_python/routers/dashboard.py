@@ -103,6 +103,5 @@ def get_dashboard(session: SessionDep) -> dict:
             for acc in accounts
         ],
         "jars": jars_payload,
-        "goals": [],
         "recent_transactions": recent_payload,
     }

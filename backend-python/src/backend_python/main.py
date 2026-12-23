@@ -60,6 +60,7 @@ from backend_python.routers.auth import auth_router
 from backend_python.routers.dashboard import dashboard_router
 from backend_python.routers.demo import demo_router
 from backend_python.routers.jar import allocation_router, jar_router
+from backend_python.routers.template import template_router
 from backend_python.routers.transaction import statement_router, transaction_router
 
 logger = logging.getLogger(__name__)
@@ -130,6 +131,11 @@ app.include_router(
 )
 app.include_router(
     dashboard_router,
+    prefix="/api/v1",
+    dependencies=[Depends(require_auth)],
+)
+app.include_router(
+    template_router,
     prefix="/api/v1",
     dependencies=[Depends(require_auth)],
 )

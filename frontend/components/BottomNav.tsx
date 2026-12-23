@@ -24,8 +24,8 @@ const NAV_ITEMS = [
     activeIcon: HomeFill,
   },
   {
-    label: 'Goals',
-    path: '/goals',
+    label: 'Templates',
+    path: '/templates',
     icon: AdsClick,
     activeIcon: AdsClickFill,
   },

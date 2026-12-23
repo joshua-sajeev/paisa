@@ -7,7 +7,6 @@ import DeleteTransactionDialog from "@/components/transactions/DeleteTransaction
 import SummaryCard from "@/components/dashboard/SummmaryCard";
 import AccountsList from "@/components/dashboard/AccountsList";
 import JarsList from "@/components/dashboard/JarsList";
-import GoalsList from "@/components/dashboard/GoalsList";
 import RecentActivity from "@/components/dashboard/RecentActivity";
 
 export default function DashboardPage() {
@@ -33,7 +32,6 @@ export default function DashboardPage() {
         <SummaryCard summary={data?.summary ?? null} />
         <AccountsList accounts={data?.accounts ?? []} />
         <JarsList jars={data?.jars ?? []} />
-        <GoalsList goals={data?.goals ?? []} />
         <RecentActivity
           transactions={data?.recent_transactions ?? []}
           onEditTransaction={(transaction) => {

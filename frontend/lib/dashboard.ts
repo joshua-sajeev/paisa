@@ -63,7 +63,6 @@ export interface DashboardData {
   summary: DashboardSummary;
   accounts: DashboardAccount[];
   jars: DashboardJar[];
-  goals: DashboardGoal[];
   recent_transactions: DashboardTransaction[];
 }
 

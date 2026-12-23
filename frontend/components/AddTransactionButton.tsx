@@ -1,19 +1,42 @@
 'use client';
 
-import Link from 'next/link';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { useRef } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Add } from '@material-symbols-svg/react/w400';
 
 export default function AddTransactionButton() {
   const pathname = usePathname();
+  const router = useRouter();
   const searchParams = useSearchParams();
+  const longPressTimer = useRef<number | null>(null);
+  const longPressed = useRef(false);
 
   if (pathname === '/login' || pathname === '/transactions/add' || pathname.endsWith('/edit')) {
     return null;
   }
 
   const dateParam = searchParams.get('date');
-  const targetHref = dateParam ? `/transactions/add?date=${dateParam}` : `/transactions/add`;
+  const addHref = dateParam ? `/transactions/add?date=${dateParam}` : `/transactions/add`;
+
+  function handlePointerDown() {
+    longPressed.current = false;
+    longPressTimer.current = window.setTimeout(() => {
+      longPressed.current = true;
+      router.push(addHref);
+    }, 500);
+  }
+
+  function handlePointerUpOrCancel() {
+    if (longPressTimer.current !== null) {
+      window.clearTimeout(longPressTimer.current);
+      longPressTimer.current = null;
+    }
+  }
+
+  function handleClick() {
+    if (longPressed.current) return;
+    router.push(pathname === '/templates' ? addHref : '/templates');
+  }
 
   return (
     <div
@@ -26,11 +49,15 @@ export default function AddTransactionButton() {
         pointer-events-none
       "
     >
-      <Link href={targetHref} className="pointer-events-auto">
-        <button
-          type="button"
-          aria-label="Add transaction"
-          className="
+      <button
+        type="button"
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUpOrCancel}
+        onPointerCancel={handlePointerUpOrCancel}
+        onClick={handleClick}
+        aria-label="Add transaction"
+        className="
+          pointer-events-auto
             flex
             h-[60px]
             w-[60px]
@@ -46,7 +73,6 @@ export default function AddTransactionButton() {
         >
           <Add size={32} color="currentColor" />
         </button>
-      </Link>
     </div>
   );
 }

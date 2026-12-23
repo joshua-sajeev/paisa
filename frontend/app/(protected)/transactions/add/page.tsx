@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Step1Amount from "@/components/transactions/steps/Step1Amount";
 import Step2Details from "@/components/transactions/steps/Step2Details";
 import Step3Confirmation from "@/components/transactions/steps/Step3Confirmation";
 import { TransactionType, TransactionCategory, formatRFC3339 } from "@/components/transactions/transaction-utils";
+import { getTemplates } from "@/lib/templates";
 
 export type TransactionFormData = {
   amount: string; // Store as string for input handling, convert to number (paise) on save
@@ -40,6 +41,7 @@ function AddTransactionPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const dateParam = searchParams.get('date');
+  const templateId = searchParams.get('templateId');
   const [step, setStep] = useState(1);
 
   const getInitialOccurredAt = () => {
@@ -79,6 +81,27 @@ function AddTransactionPage() {
     occurredAt: getInitialOccurredAt(),
     isMasterIncome: false,
   });
+
+  useEffect(() => {
+    if (!templateId) return;
+    getTemplates()
+      .then((list) => {
+        const match = list.find((t) => t.id === templateId);
+        if (!match) return;
+        setFormData((prev) => ({
+          ...prev,
+          type: match.type,
+          name: match.name,
+          category: match.category,
+          fromAccountId: match.from_account_id ?? "",
+          toAccountId: match.to_account_id ?? "",
+          jarId: match.jar_id ?? "",
+          amount: match.amount ? String(match.amount / 100) : "0",
+        }));
+        setStep(3);
+      })
+      .catch(() => {});
+  }, [templateId]);
 
   const updateFormData = (data: Partial<TransactionFormData>) => {
     setFormData((prev) => ({ ...prev, ...data }));
@@ -121,27 +144,35 @@ function AddTransactionPage() {
           onCancel={handleCancel}
           onComplete={(addAnother, occurredAt) => {
             if (addAnother) {
-              setFormData({
-                amount: "0",
-                type: "expense",
-                name: "",
-                category: "other",
-                fromAccountId: "",
-                fromAccountName: "",
-                fromAccountBalance: 0,
-                fromAccountIconKey: "",
-                toAccountId: "",
-                toAccountName: "",
-                toAccountBalance: 0,
-                toAccountIconKey: "",
-                jarId: "",
-                jarName: "",
-                jarBalance: 0,
-                jarIconKey: "",
-                occurredAt,
-                isMasterIncome: false,
-              });
-              setStep(1);
+              if (templateId) {
+                setFormData((prev) => ({
+                  ...prev,
+                  occurredAt,
+                }));
+                setStep(3);
+              } else {
+                setFormData({
+                  amount: "0",
+                  type: "expense",
+                  name: "",
+                  category: "other",
+                  fromAccountId: "",
+                  fromAccountName: "",
+                  fromAccountBalance: 0,
+                  fromAccountIconKey: "",
+                  toAccountId: "",
+                  toAccountName: "",
+                  toAccountBalance: 0,
+                  toAccountIconKey: "",
+                  jarId: "",
+                  jarName: "",
+                  jarBalance: 0,
+                  jarIconKey: "",
+                  occurredAt,
+                  isMasterIncome: false,
+                });
+                setStep(1);
+              }
             } else {
               router.push("/transactions");
             }
