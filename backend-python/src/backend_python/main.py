@@ -3,11 +3,13 @@ import logging
 import os
 import urllib.request
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 import uvicorn
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
 from backend_python.errors.accounts import (
@@ -99,6 +101,7 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(title="Paisa API", lifespan=lifespan)
 app.include_router(auth_router, prefix="/api/v1")
+app.include_router(auth_router, prefix="/auth")
 app.include_router(demo_router, prefix="/api/v1")
 app.include_router(
     account_router,
@@ -425,6 +428,25 @@ async def internal_error_handler(
             "code": "ERR_INTERNAL_SERVER",
         },
     )
+
+
+_default_frontend_dir = Path(__file__).resolve().parents[3] / "frontend" / "out"
+_frontend_dir = Path(os.getenv("FRONTEND_DIST_DIR", str(_default_frontend_dir)))
+if _frontend_dir.is_dir():
+    @app.api_route("/{full_path:path}", methods=["GET", "HEAD"], include_in_schema=False)
+    def serve_frontend(full_path: str):
+        clean_path = full_path.strip("/")
+        if clean_path:
+            html_file = _frontend_dir / f"{clean_path}.html"
+            if html_file.is_file():
+                return FileResponse(html_file)
+            direct_file = _frontend_dir / clean_path
+            if direct_file.is_file():
+                return FileResponse(direct_file)
+            index_file = _frontend_dir / clean_path / "index.html"
+            if index_file.is_file():
+                return FileResponse(index_file)
+        return FileResponse(_frontend_dir / "index.html")
 
 
 def main() -> None:
