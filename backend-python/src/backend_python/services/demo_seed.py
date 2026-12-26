@@ -55,11 +55,24 @@ class DemoAllocationSpec:
 
 
 @dataclass(frozen=True)
+class DemoTemplateSpec:
+    id: uuid.UUID
+    name: str
+    type: str
+    category: str
+    from_account_id: uuid.UUID | None = None
+    to_account_id: uuid.UUID | None = None
+    jar_id: uuid.UUID | None = None
+    amount: int | None = None
+
+
+@dataclass(frozen=True)
 class DemoPlan:
     accounts: list[DemoAccountSpec]
     jars: list[DemoJarSpec]
     transactions: list[DemoTransactionSpec]
     allocations: list[DemoAllocationSpec]
+    templates: list[DemoTemplateSpec]
     account_balances: dict[uuid.UUID, int]
     jar_balances: dict[uuid.UUID, int]
 
@@ -223,11 +236,60 @@ def build_demo_plan(today: date | None = None) -> DemoPlan:
             )
         )
 
+    templates = [
+        DemoTemplateSpec(
+            id=uuid.uuid4(),
+            name="Morning Coffee",
+            type="expense",
+            category="food",
+            from_account_id=wallet.id,
+            jar_id=leisure.id,
+            amount=150,
+        ),
+        DemoTemplateSpec(
+            id=uuid.uuid4(),
+            name="Metro Commute",
+            type="expense",
+            category="transport",
+            from_account_id=hdfc.id,
+            jar_id=necessities.id,
+            amount=60,
+        ),
+        DemoTemplateSpec(
+            id=uuid.uuid4(),
+            name="Weekly Groceries",
+            type="expense",
+            category="groceries",
+            from_account_id=hdfc.id,
+            jar_id=necessities.id,
+            amount=2500,
+        ),
+        DemoTemplateSpec(
+            id=uuid.uuid4(),
+            name="Monthly SIP",
+            type="expense",
+            category="investment",
+            from_account_id=hdfc.id,
+            jar_id=investment.id,
+            amount=15000,
+        ),
+        DemoTemplateSpec(
+            id=uuid.uuid4(),
+            name="Wallet Top-up",
+            type="transfer",
+            category="transfer",
+            from_account_id=hdfc.id,
+            to_account_id=wallet.id,
+            amount=2000,
+        ),
+    ]
+
     return DemoPlan(
         accounts=accounts,
         jars=jars,
         transactions=transactions,
         allocations=allocations,
+        templates=templates,
         account_balances=account_balances,
         jar_balances=jar_balances,
     )
@@ -317,9 +379,36 @@ def seed_demo_data(conn: Connection, today: date | None = None) -> None:
             },
         )
 
+    for tmpl in plan.templates:
+        conn.execute(
+            text(
+                """
+                INSERT INTO templates (
+                    id, name, type, category, from_account_id, to_account_id,
+                    jar_id, amount, is_archived
+                )
+                VALUES (
+                    :id, :name, :type, :category, :from_account_id, :to_account_id,
+                    :jar_id, :amount, false
+                )
+                """
+            ),
+            {
+                "id": tmpl.id,
+                "name": tmpl.name,
+                "type": tmpl.type,
+                "category": tmpl.category,
+                "from_account_id": tmpl.from_account_id,
+                "to_account_id": tmpl.to_account_id,
+                "jar_id": tmpl.jar_id,
+                "amount": tmpl.amount,
+            },
+        )
+
 
 def reset_and_seed_demo_data(conn: Connection, today: date | None = None) -> None:
     """Clear existing demo data and re-seed dynamically."""
+    conn.execute(text("DELETE FROM templates"))
     conn.execute(text("DELETE FROM jar_allocations"))
     conn.execute(text("DELETE FROM transactions"))
     conn.execute(text("DELETE FROM statement_day_balances"))
