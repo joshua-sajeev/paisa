@@ -46,3 +46,5 @@ New external dependencies should be integrated through adapters and ports rather
 ## Reconsideration
 
 Revisit this decision if the architecture introduces unnecessary complexity or no longer fits the project's requirements.
+
+> **Note (Python backend):** The primary Python backend in `backend/` uses a layered architecture (`routers`, `services`, `repositories`, `models`, `schemas`), while the legacy Go backend in `backend-go/` preserves the hexagonal ports-and-adapters implementation.

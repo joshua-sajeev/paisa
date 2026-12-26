@@ -106,4 +106,4 @@ Revisit if:
 
 ---
 
-**Implementation**: `backend/internal/security/pin.go`, `backend/internal/application/auth_service.go`
+**Implementation**: `backend-go/internal/security/pin.go`, `backend-go/internal/application/auth_service.go` (legacy Go); `backend/src/backend_python/` (Python)

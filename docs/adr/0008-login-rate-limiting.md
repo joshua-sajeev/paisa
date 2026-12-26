@@ -106,4 +106,4 @@ Revisit this decision if:
 
 ---
 
-**Implementation**: `backend/internal/adapter/http/login_rate_limiter.go`
+**Implementation**: `backend-go/internal/adapter/http/login_rate_limiter.go` (legacy Go)

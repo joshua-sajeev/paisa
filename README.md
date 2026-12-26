@@ -1,14 +1,12 @@
 # Paisa
 
-Paisa is a personal finance tracker built with Go and PostgreSQL. It uses Hexagonal Architecture (Ports and Adapters) to maintain a clean separation between the core domain logic and infrastructure.
+Paisa is a personal finance tracker built with Python (FastAPI), Next.js, and PostgreSQL.
 
 ## Architecture
 
-This project strictly adheres to **Hexagonal Architecture** (see [ADR-0001](docs/adr/0001-use-hexagonal-architecture.md)). 
+The primary backend in `backend/` uses a layered architecture (`routers`, `services`, `repositories`, `models`, `schemas`) with SQLAlchemy and Alembic for migrations. See [ADR-0001](docs/adr/0001-use-hexagonal-architecture.md) for architectural background.
 
-- **Domain Core**: Business models and logic (independent of database, HTTP, or external systems).
-- **Ports**: Interfaces defining how the core interacts with the external world (Inbound/Outbound).
-- **Adapters**: Concrete implementations of ports (e.g., HTTP handlers, PostgreSQL repositories).
+The legacy Go backend is preserved in `backend-go/`.
 
 ## Core Concepts
 
@@ -19,23 +17,56 @@ This project strictly adheres to **Hexagonal Architecture** (see [ADR-0001](docs
 
 ## Tech Stack
 
-- **Backend**: Go (Golang)
+- **Backend**: Python 3.12+, FastAPI, SQLAlchemy, Alembic (`uv`)
+- **Frontend**: Next.js, React, Tailwind CSS
 - **Database**: PostgreSQL 18
-- **Infras**: Docker & Docker Compose
+- **Infra**: Docker & Docker Compose
 
 ## Getting Started
 
 ### Prerequisites
 
-- Go (Golang)
+- Python 3.12+ and [uv](https://docs.astral.sh/uv/)
+- Node.js and npm (for frontend)
 - Docker and Docker Compose
+
+### Setup
+
+1. Configure environment variables:
+
+```sh
+cp .env.example .env
+```
+
+2. Start PostgreSQL:
+
+```sh
+docker compose up -d
+```
+
+3. Run database migrations and start the backend:
+
+```sh
+cd backend
+uv sync
+uv run alembic upgrade head
+uv run backend-python
+```
+
+4. Start the frontend:
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
 
 ## Render Deployment
 
 The Render web service builds the frontend and backend from the repository root. Configure its build command as:
 
 ```sh
-cd frontend && npm ci && npm run build && cd ../backend && go build -o paisa .
+cd frontend && npm ci && npm run build && cd ../backend && uv sync --frozen
 ```
 
 `npm ci` installs the frontend dependencies from `frontend/package-lock.json` before the Next.js build. When using a custom Render build command, include this install step; otherwise `next build` can fail with `next: not found`.

@@ -112,4 +112,4 @@ Revisit if:
 
 ---
 
-**Implementation**: `backend/internal/session/`, `backend/internal/adapter/http/auth_middleware.go`
+**Implementation**: `backend-go/internal/session/`, `backend-go/internal/adapter/http/auth_middleware.go` (legacy Go); `backend/src/backend_python/` (Python)
