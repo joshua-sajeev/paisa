@@ -180,7 +180,6 @@ export default function JarsList({ dateRange }: Props) {
           },
         );
 
-        console.log("JARS API RESPONSE:", data);
         setJars(data);
       } catch (error) {
         if (controller.signal.aborted) return;
