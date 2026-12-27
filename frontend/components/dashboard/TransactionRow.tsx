@@ -194,9 +194,9 @@ export default function TransactionRow({
           </span>
 
           <div className="mt-1 flex items-center gap-1 text-[11px] font-medium leading-tight text-slate-500">
-            <span>{categoryLabel}</span>
-            <span>•</span>
-            <span>{formatDate(transaction.occurred_at)}</span>
+            <span className="truncate">{categoryLabel}</span>
+            <span className="shrink-0">•</span>
+            <span className="shrink-0 whitespace-nowrap">{formatDate(transaction.occurred_at)}</span>
           </div>
         </div>
 

@@ -111,7 +111,7 @@ function TemplateGridCard({
             {template.name}
           </h3>
           <p className="mt-0.5 truncate text-[11px] text-[#737686]">
-            {template.category}
+            {template.category.charAt(0).toUpperCase() + template.category.slice(1)}
             {accLabel ? ` · ${accLabel}` : ""}
           </p>
           {jarName ? (
