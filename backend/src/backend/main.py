@@ -73,7 +73,7 @@ async def _keep_alive_loop(url: str, interval_seconds: int = 720) -> None:
         await asyncio.sleep(interval_seconds)
         try:
             await asyncio.to_thread(urllib.request.urlopen, url, timeout=10)
-        except Exception as exc:
+        except OSError as exc:
             logger.debug("Keep-alive ping failed: %s", exc)
 
 
