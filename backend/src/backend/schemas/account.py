@@ -1,5 +1,7 @@
 import uuid
 
+from pydantic import Field
+
 from backend.schemas.base import Schema
 
 
@@ -18,5 +20,5 @@ class AccountCreate(Schema):
 
 
 class AccountUpdate(Schema):
-    name: str | None = None
-    icon_key: str | None = None
+    name: str | None = Field(default=None, min_length=1, max_length=100)
+    icon_key: str | None = Field(default=None, min_length=1, max_length=50)

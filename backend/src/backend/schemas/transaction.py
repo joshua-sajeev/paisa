@@ -3,7 +3,7 @@ from datetime import datetime
 from typing import Literal
 from zoneinfo import ZoneInfo
 
-from pydantic import AwareDatetime, Field, field_serializer, field_validator
+from pydantic import AwareDatetime, Field, field_serializer, field_validator, model_validator
 
 from backend.schemas.base import Schema
 
@@ -107,7 +107,13 @@ class TransactionCreate(Schema):
     from_account_id: uuid.UUID | None = None
     to_account_id: uuid.UUID | None = None
     jar_id: uuid.UUID | None = None
-    amount: int
+    amount: int = Field(gt=0)
+
+    @model_validator(mode="after")
+    def validate_accounts(self) -> "TransactionCreate":
+        if self.from_account_id is None and self.to_account_id is None:
+            raise ValueError("Either from_account_id or to_account_id must be provided")
+        return self
     occurred_at: AwareDatetime | None = None
     is_master_income: bool = False
 
