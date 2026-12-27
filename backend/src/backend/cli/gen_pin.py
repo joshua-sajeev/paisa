@@ -36,6 +36,8 @@ def _read_masked_pin(prompt: str = "Enter a 6 digit PIN: ") -> str:
 
 
 _ph = PasswordHasher()
+
+
 def generate_pin() -> str:
     while True:
         raw_input = _read_masked_pin()

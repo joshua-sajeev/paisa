@@ -21,7 +21,9 @@ def list_templates(
     return TemplateService(session).list(include_archived=include_archived)
 
 
-@template_router.post("", response_model=TemplateRead, status_code=status.HTTP_201_CREATED)
+@template_router.post(
+    "", response_model=TemplateRead, status_code=status.HTTP_201_CREATED
+)
 def create_template(data: TemplateCreate, session: SessionDep) -> TemplateRead:
     return TemplateService(session).create(data)
 

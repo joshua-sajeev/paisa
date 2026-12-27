@@ -9,9 +9,10 @@ import uvicorn
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
-from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
+from backend.core.config import DEMO_MODE
+from backend.db.session import engine
 from backend.errors.accounts import (
     AccountError,
     AccountHasTransactionsError,
@@ -23,9 +24,6 @@ from backend.errors.accounts import (
     InvalidAccountUpdateError,
     PrimaryAccountAlreadyExistsError,
 )
-from backend.core.config import DEMO_MODE
-from backend.db.session import engine
-from backend.services.demo_seed import is_demo_stale, reset_and_seed_demo_data
 from backend.errors.auth import (
     AuthError,
     AuthRequiredError,
@@ -62,6 +60,7 @@ from backend.routers.demo import demo_router
 from backend.routers.jar import allocation_router, jar_router
 from backend.routers.template import template_router
 from backend.routers.transaction import statement_router, transaction_router
+from backend.services.demo_seed import is_demo_stale, reset_and_seed_demo_data
 
 logger = logging.getLogger(__name__)
 if DEMO_MODE:
@@ -90,7 +89,11 @@ async def lifespan(_app: FastAPI):
     keep_alive_enabled = os.getenv("KEEP_ALIVE_ENABLED", "false").lower() == "true"
     if external_url or keep_alive_enabled:
         port = os.getenv("PORT", "8000")
-        target = f"{external_url}/health" if external_url else f"http://127.0.0.1:{port}/health"
+        target = (
+            f"{external_url}/health"
+            if external_url
+            else f"http://127.0.0.1:{port}/health"
+        )
         keep_alive_task = asyncio.create_task(_keep_alive_loop(target))
 
     try:
@@ -439,7 +442,10 @@ async def internal_error_handler(
 _default_frontend_dir = Path(__file__).resolve().parents[3] / "frontend" / "out"
 _frontend_dir = Path(os.getenv("FRONTEND_DIST_DIR", str(_default_frontend_dir)))
 if _frontend_dir.is_dir():
-    @app.api_route("/{full_path:path}", methods=["GET", "HEAD"], include_in_schema=False)
+
+    @app.api_route(
+        "/{full_path:path}", methods=["GET", "HEAD"], include_in_schema=False
+    )
     def serve_frontend(full_path: str):
         clean_path = full_path.strip("/")
         if clean_path:

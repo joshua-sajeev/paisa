@@ -31,9 +31,7 @@ class TemplateService:
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Amount must be positive",
             )
-        self._validate_accounts(
-            data.type, data.from_account_id, data.to_account_id
-        )
+        self._validate_accounts(data.type, data.from_account_id, data.to_account_id)
         if self.repo.exists_active_by_name(name):
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
@@ -101,7 +99,11 @@ class TemplateService:
                     detail="Active template with this name already exists",
                 )
             updates["name"] = name
-        if "amount" in updates and updates["amount"] is not None and updates["amount"] <= 0:
+        if (
+            "amount" in updates
+            and updates["amount"] is not None
+            and updates["amount"] <= 0
+        ):
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Amount must be positive",

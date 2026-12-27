@@ -48,7 +48,9 @@ def get_dashboard(session: SessionDep) -> dict:
     monthly_expense = sum(t.amount for t in month_txns if t.type == "expense")
     monthly_savings = monthly_income - monthly_expense
     monthly_savings_rate = (
-        round((monthly_savings / monthly_income) * 100, 1) if monthly_income > 0 else 0.0
+        round((monthly_savings / monthly_income) * 100, 1)
+        if monthly_income > 0
+        else 0.0
     )
 
     recent_txns = txn_service.list(limit=5, offset=0).transactions

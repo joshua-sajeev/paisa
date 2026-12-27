@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
@@ -61,8 +61,8 @@ def test_list_jars(service: JarService, mock_repo: MagicMock) -> None:
     alloc_repo.sum_used.return_value = 400
     service.allocation_repository = alloc_repo
 
-    start = datetime(2026, 12, 1, tzinfo=timezone.utc)
-    end = datetime(2026, 12, 31, tzinfo=timezone.utc)
+    start = datetime(2026, 12, 1, tzinfo=UTC)
+    end = datetime(2026, 12, 31, tzinfo=UTC)
     result = service.list_jars(start, end)
 
     assert len(result) == 1
@@ -104,8 +104,8 @@ def test_create_jar_success(service: JarService, mock_repo: MagicMock) -> None:
 
 def test_get_details_not_found(service: JarService, mock_repo: MagicMock) -> None:
     mock_repo.get_by_id.return_value = None
-    start = datetime(2026, 12, 1, tzinfo=timezone.utc)
-    end = datetime(2026, 12, 31, tzinfo=timezone.utc)
+    start = datetime(2026, 12, 1, tzinfo=UTC)
+    end = datetime(2026, 12, 31, tzinfo=UTC)
     with pytest.raises(JarNotFoundError):
         service.get_details(uuid.uuid4(), start, end)
 
@@ -149,7 +149,10 @@ def test_set_remainder_jar(service: JarService, mock_repo: MagicMock) -> None:
         ([("percentage", 0)], InvalidAllocationValueError),
         ([("percentage", 50)], MissingRemainderJarError),
         ([("remainder", 0), ("remainder", 0)], MultipleRemainderJarsError),
-        ([("percentage", 60), ("percentage", 40), ("remainder", 0)], PercentageAllocationExceededError),
+        (
+            [("percentage", 60), ("percentage", 40), ("remainder", 0)],
+            PercentageAllocationExceededError,
+        ),
     ],
     ids=[
         "empty",
@@ -176,7 +179,9 @@ def test_update_allocations_errors(
         service.update_allocations(updates)
 
 
-def test_calculate_income_allocations(service: JarService, mock_repo: MagicMock) -> None:
+def test_calculate_income_allocations(
+    service: JarService, mock_repo: MagicMock
+) -> None:
     j1 = _fake_jar(name="Save", allocation_type="percentage", allocation_value=30)
     j2 = _fake_jar(name="Spend", allocation_type="remainder", allocation_value=0)
     mock_repo.get_all.return_value = [j1, j2]

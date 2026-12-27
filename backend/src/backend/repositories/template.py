@@ -20,9 +20,7 @@ class TemplateRepository:
     def get_by_id(self, template_id: UUID) -> Template | None:
         return self.db.get(Template, template_id)
 
-    def exists_active_by_name(
-        self, name: str, exclude_id: UUID | None = None
-    ) -> bool:
+    def exists_active_by_name(self, name: str, exclude_id: UUID | None = None) -> bool:
         stmt = select(Template.id).where(
             Template.is_archived.is_(False),
             func.lower(func.trim(Template.name)) == name.strip().lower(),

@@ -41,7 +41,7 @@ def _fake_account(
         name=name,
         icon_key="bank",
         balance=0,
-        rollover = True,
+        rollover=True,
         is_primary=is_primary,
         is_archived=is_archived,
     )
@@ -96,14 +96,18 @@ def test_update_account_success(service: AccountService, mock_repo: MagicMock) -
     assert result.name == "HDFC"
 
 
-def test_set_primary_account_archived_raises(service: AccountService, mock_repo: MagicMock) -> None:
+def test_set_primary_account_archived_raises(
+    service: AccountService, mock_repo: MagicMock
+) -> None:
     acc = _fake_account(is_archived=True)
     mock_repo.get_by_id.return_value = acc
     with pytest.raises(ArchivedAccountCannotBePrimaryError):
         service.set_primary_account(acc.id)
 
 
-def test_set_primary_account_success(service: AccountService, mock_repo: MagicMock) -> None:
+def test_set_primary_account_success(
+    service: AccountService, mock_repo: MagicMock
+) -> None:
     old_primary = _fake_account(name="Old", is_primary=True)
     new_primary = _fake_account(name="New", is_primary=False)
     mock_repo.get_by_id.return_value = new_primary
@@ -113,21 +117,27 @@ def test_set_primary_account_success(service: AccountService, mock_repo: MagicMo
     assert old_primary.is_primary is False
 
 
-def test_archive_primary_account_raises(service: AccountService, mock_repo: MagicMock) -> None:
+def test_archive_primary_account_raises(
+    service: AccountService, mock_repo: MagicMock
+) -> None:
     acc = _fake_account(is_primary=True)
     mock_repo.get_by_id.return_value = acc
     with pytest.raises(CannotDeletePrimaryAccountError):
         service.archive_account(acc.id)
 
 
-def test_archive_and_unarchive_account(service: AccountService, mock_repo: MagicMock) -> None:
+def test_archive_and_unarchive_account(
+    service: AccountService, mock_repo: MagicMock
+) -> None:
     acc = _fake_account(is_primary=False, is_archived=False)
     mock_repo.get_by_id.return_value = acc
     assert service.archive_account(acc.id).is_archived is True
     assert service.unarchive_account(acc.id).is_archived is False
 
 
-def test_delete_account_with_transactions_raises(service: AccountService, mock_repo: MagicMock) -> None:
+def test_delete_account_with_transactions_raises(
+    service: AccountService, mock_repo: MagicMock
+) -> None:
     acc = _fake_account()
     mock_repo.get_by_id.return_value = acc
     mock_repo.has_transactions.return_value = True

@@ -22,7 +22,7 @@ def test_account_create_missing_name() -> None:
 @pytest.mark.parametrize("bad_amount", [0, -100])
 def test_transaction_create_invalid_amount(bad_amount: int) -> None:
     with pytest.raises(ValidationError):
-        txn = TransactionCreate(
+        TransactionCreate(
             name="bad_txn", type="expense", category="donation", amount=bad_amount
         )
 
@@ -71,4 +71,4 @@ def test_jar_update_defaults() -> None:
 @pytest.mark.parametrize("bad_value", [0, 100])
 def test_jar_set_remainder_invalid(bad_value: int) -> None:
     with pytest.raises(ValidationError):
-        remainder = JarSetRemainder(allocation_value=bad_value)
+        JarSetRemainder(allocation_value=bad_value)

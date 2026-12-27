@@ -143,7 +143,9 @@ def build_demo_plan(today: date | None = None) -> DemoPlan:
     necessities = DemoJarSpec(uuid.uuid4(), "Necessities", "home", "remainder", 0, True)
     giving = DemoJarSpec(uuid.uuid4(), "Giving", "heart", "percentage", 10, True)
     leisure = DemoJarSpec(uuid.uuid4(), "Leisure", "sparkles", "percentage", 15, True)
-    investment = DemoJarSpec(uuid.uuid4(), "Investment", "trending-up", "percentage", 25, True)
+    investment = DemoJarSpec(
+        uuid.uuid4(), "Investment", "trending-up", "percentage", 25, True
+    )
     jars = [necessities, giving, leisure, investment]
 
     account_balances: dict[uuid.UUID, int] = {a.id: 0 for a in accounts}
@@ -182,45 +184,304 @@ def build_demo_plan(today: date | None = None) -> DemoPlan:
 
     # Month -2 (sparse)
     m2_label = m2.strftime("%b")
-    try_add(DemoTransactionSpec(uuid.uuid4(), f"Salary ({m2_label})", "income", "other", 2500000, _dt(m2, 9, 0), to_account_id=hdfc.id, is_master_income=True))
-    try_add(DemoTransactionSpec(uuid.uuid4(), "Rent", "expense", "housing", 800000, _dt(m2 + timedelta(days=2), 11, 0), from_account_id=hdfc.id, jar_id=necessities.id))
-    try_add(DemoTransactionSpec(uuid.uuid4(), "Groceries", "expense", "groceries", 250000, _dt(m2 + timedelta(days=6), 18, 30), from_account_id=hdfc.id, jar_id=necessities.id))
-    try_add(DemoTransactionSpec(uuid.uuid4(), "Church Donation", "expense", "donation", 150000, _dt(m2 + timedelta(days=9), 10, 15), from_account_id=hdfc.id, jar_id=giving.id))
-    try_add(DemoTransactionSpec(uuid.uuid4(), "Uber & Weekend", "expense", "transport", 120000, _dt(m2 + timedelta(days=14), 19, 45), from_account_id=hdfc.id, jar_id=leisure.id))
-    try_add(DemoTransactionSpec(uuid.uuid4(), "SIP Investment", "expense", "investment", 500000, _dt(m2 + timedelta(days=19), 9, 30), from_account_id=hdfc.id, jar_id=investment.id))
+    try_add(
+        DemoTransactionSpec(
+            uuid.uuid4(),
+            f"Salary ({m2_label})",
+            "income",
+            "other",
+            2500000,
+            _dt(m2, 9, 0),
+            to_account_id=hdfc.id,
+            is_master_income=True,
+        )
+    )
+    try_add(
+        DemoTransactionSpec(
+            uuid.uuid4(),
+            "Rent",
+            "expense",
+            "housing",
+            800000,
+            _dt(m2 + timedelta(days=2), 11, 0),
+            from_account_id=hdfc.id,
+            jar_id=necessities.id,
+        )
+    )
+    try_add(
+        DemoTransactionSpec(
+            uuid.uuid4(),
+            "Groceries",
+            "expense",
+            "groceries",
+            250000,
+            _dt(m2 + timedelta(days=6), 18, 30),
+            from_account_id=hdfc.id,
+            jar_id=necessities.id,
+        )
+    )
+    try_add(
+        DemoTransactionSpec(
+            uuid.uuid4(),
+            "Church Donation",
+            "expense",
+            "donation",
+            150000,
+            _dt(m2 + timedelta(days=9), 10, 15),
+            from_account_id=hdfc.id,
+            jar_id=giving.id,
+        )
+    )
+    try_add(
+        DemoTransactionSpec(
+            uuid.uuid4(),
+            "Uber & Weekend",
+            "expense",
+            "transport",
+            120000,
+            _dt(m2 + timedelta(days=14), 19, 45),
+            from_account_id=hdfc.id,
+            jar_id=leisure.id,
+        )
+    )
+    try_add(
+        DemoTransactionSpec(
+            uuid.uuid4(),
+            "SIP Investment",
+            "expense",
+            "investment",
+            500000,
+            _dt(m2 + timedelta(days=19), 9, 30),
+            from_account_id=hdfc.id,
+            jar_id=investment.id,
+        )
+    )
 
     # Month -1 (sparse)
     m1_label = m1.strftime("%b")
-    try_add(DemoTransactionSpec(uuid.uuid4(), f"Salary ({m1_label})", "income", "other", 2500000, _dt(m1, 9, 0), to_account_id=hdfc.id, is_master_income=True))
-    try_add(DemoTransactionSpec(uuid.uuid4(), "Transfer to SBI", "transfer", "transfer", 200000, _dt(m1 + timedelta(days=1), 11, 15), from_account_id=hdfc.id, to_account_id=sbi.id))
-    try_add(DemoTransactionSpec(uuid.uuid4(), "Transfer to Federal Bank", "transfer", "transfer", 150000, _dt(m1 + timedelta(days=1), 11, 30), from_account_id=hdfc.id, to_account_id=fbi.id))
-    try_add(DemoTransactionSpec(uuid.uuid4(), "Rent", "expense", "housing", 800000, _dt(m1 + timedelta(days=2), 11, 0), from_account_id=hdfc.id, jar_id=necessities.id))
-    try_add(DemoTransactionSpec(uuid.uuid4(), "BMTC & Medicine", "expense", "health", 180000, _dt(m1 + timedelta(days=7), 14, 20), from_account_id=hdfc.id, jar_id=necessities.id))
-    try_add(DemoTransactionSpec(uuid.uuid4(), "Giving Donation", "expense", "donation", 150000, _dt(m1 + timedelta(days=11), 10, 0), from_account_id=hdfc.id, jar_id=giving.id))
-    try_add(DemoTransactionSpec(uuid.uuid4(), "Movie & Dinner", "expense", "entertainment", 160000, _dt(m1 + timedelta(days=17), 20, 15), from_account_id=hdfc.id, jar_id=leisure.id))
-    try_add(DemoTransactionSpec(uuid.uuid4(), "SIP Investment", "expense", "investment", 500000, _dt(m1 + timedelta(days=21), 9, 30), from_account_id=hdfc.id, jar_id=investment.id))
+    try_add(
+        DemoTransactionSpec(
+            uuid.uuid4(),
+            f"Salary ({m1_label})",
+            "income",
+            "other",
+            2500000,
+            _dt(m1, 9, 0),
+            to_account_id=hdfc.id,
+            is_master_income=True,
+        )
+    )
+    try_add(
+        DemoTransactionSpec(
+            uuid.uuid4(),
+            "Transfer to SBI",
+            "transfer",
+            "transfer",
+            200000,
+            _dt(m1 + timedelta(days=1), 11, 15),
+            from_account_id=hdfc.id,
+            to_account_id=sbi.id,
+        )
+    )
+    try_add(
+        DemoTransactionSpec(
+            uuid.uuid4(),
+            "Transfer to Federal Bank",
+            "transfer",
+            "transfer",
+            150000,
+            _dt(m1 + timedelta(days=1), 11, 30),
+            from_account_id=hdfc.id,
+            to_account_id=fbi.id,
+        )
+    )
+    try_add(
+        DemoTransactionSpec(
+            uuid.uuid4(),
+            "Rent",
+            "expense",
+            "housing",
+            800000,
+            _dt(m1 + timedelta(days=2), 11, 0),
+            from_account_id=hdfc.id,
+            jar_id=necessities.id,
+        )
+    )
+    try_add(
+        DemoTransactionSpec(
+            uuid.uuid4(),
+            "BMTC & Medicine",
+            "expense",
+            "health",
+            180000,
+            _dt(m1 + timedelta(days=7), 14, 20),
+            from_account_id=hdfc.id,
+            jar_id=necessities.id,
+        )
+    )
+    try_add(
+        DemoTransactionSpec(
+            uuid.uuid4(),
+            "Giving Donation",
+            "expense",
+            "donation",
+            150000,
+            _dt(m1 + timedelta(days=11), 10, 0),
+            from_account_id=hdfc.id,
+            jar_id=giving.id,
+        )
+    )
+    try_add(
+        DemoTransactionSpec(
+            uuid.uuid4(),
+            "Movie & Dinner",
+            "expense",
+            "entertainment",
+            160000,
+            _dt(m1 + timedelta(days=17), 20, 15),
+            from_account_id=hdfc.id,
+            jar_id=leisure.id,
+        )
+    )
+    try_add(
+        DemoTransactionSpec(
+            uuid.uuid4(),
+            "SIP Investment",
+            "expense",
+            "investment",
+            500000,
+            _dt(m1 + timedelta(days=21), 9, 30),
+            from_account_id=hdfc.id,
+            jar_id=investment.id,
+        )
+    )
 
     # Month 0 (current month up to yesterday, with multiple intra-day txns)
     m0_label = m0.strftime("%b")
-    try_add(DemoTransactionSpec(uuid.uuid4(), f"Salary ({m0_label})", "income", "other", 2500000, _dt(m0, 9, 0), to_account_id=hdfc.id, is_master_income=True))
-    try_add(DemoTransactionSpec(uuid.uuid4(), "ATM Withdrawal to Wallet", "transfer", "transfer", 300000, _dt(m0 + timedelta(days=1), 10, 30), from_account_id=hdfc.id, to_account_id=wallet.id))
-    try_add(DemoTransactionSpec(uuid.uuid4(), "Rent", "expense", "housing", 800000, _dt(m0 + timedelta(days=2), 11, 0), from_account_id=hdfc.id, jar_id=necessities.id))
+    try_add(
+        DemoTransactionSpec(
+            uuid.uuid4(),
+            f"Salary ({m0_label})",
+            "income",
+            "other",
+            2500000,
+            _dt(m0, 9, 0),
+            to_account_id=hdfc.id,
+            is_master_income=True,
+        )
+    )
+    try_add(
+        DemoTransactionSpec(
+            uuid.uuid4(),
+            "ATM Withdrawal to Wallet",
+            "transfer",
+            "transfer",
+            300000,
+            _dt(m0 + timedelta(days=1), 10, 30),
+            from_account_id=hdfc.id,
+            to_account_id=wallet.id,
+        )
+    )
+    try_add(
+        DemoTransactionSpec(
+            uuid.uuid4(),
+            "Rent",
+            "expense",
+            "housing",
+            800000,
+            _dt(m0 + timedelta(days=2), 11, 0),
+            from_account_id=hdfc.id,
+            jar_id=necessities.id,
+        )
+    )
 
-    m0_schedule: list[tuple[int, int, int, str, str, str, int, uuid.UUID, uuid.UUID]] = [
+    m0_schedule: list[
+        tuple[int, int, int, str, str, str, int, uuid.UUID, uuid.UUID]
+    ] = [
         (3, 8, 30, "Tea & Coffee", "expense", "food", 12000, wallet.id, leisure.id),
-        (3, 19, 15, "Groceries & Milk", "expense", "groceries", 45000, wallet.id, necessities.id),
+        (
+            3,
+            19,
+            15,
+            "Groceries & Milk",
+            "expense",
+            "groceries",
+            45000,
+            wallet.id,
+            necessities.id,
+        ),
         (5, 9, 45, "Uber Ride", "expense", "transport", 28000, hdfc.id, leisure.id),
         (5, 13, 20, "Lunch", "expense", "food", 35000, wallet.id, leisure.id),
         (5, 20, 40, "Medicine", "expense", "health", 42000, hdfc.id, necessities.id),
-        (7, 10, 15, "Church Donation", "expense", "donation", 150000, hdfc.id, giving.id),
-        (10, 9, 30, "SIP Investment", "expense", "investment", 500000, hdfc.id, investment.id),
+        (
+            7,
+            10,
+            15,
+            "Church Donation",
+            "expense",
+            "donation",
+            150000,
+            hdfc.id,
+            giving.id,
+        ),
+        (
+            10,
+            9,
+            30,
+            "SIP Investment",
+            "expense",
+            "investment",
+            500000,
+            hdfc.id,
+            investment.id,
+        ),
         (12, 8, 45, "Morning Coffee", "expense", "food", 15000, wallet.id, leisure.id),
-        (12, 18, 30, "Supermarket", "expense", "groceries", 120000, hdfc.id, necessities.id),
-        (15, 13, 10, "Auto & Metro", "expense", "transport", 18000, wallet.id, necessities.id),
-        (15, 20, 30, "Dinner Out", "expense", "entertainment", 95000, hdfc.id, leisure.id),
+        (
+            12,
+            18,
+            30,
+            "Supermarket",
+            "expense",
+            "groceries",
+            120000,
+            hdfc.id,
+            necessities.id,
+        ),
+        (
+            15,
+            13,
+            10,
+            "Auto & Metro",
+            "expense",
+            "transport",
+            18000,
+            wallet.id,
+            necessities.id,
+        ),
+        (
+            15,
+            20,
+            30,
+            "Dinner Out",
+            "expense",
+            "entertainment",
+            95000,
+            hdfc.id,
+            leisure.id,
+        ),
         (18, 11, 0, "Pharmacy", "expense", "health", 32000, hdfc.id, necessities.id),
         (21, 17, 45, "Snacks & Tea", "expense", "food", 14000, wallet.id, leisure.id),
-        (24, 19, 0, "Fresh Produce", "expense", "groceries", 65000, wallet.id, necessities.id),
+        (
+            24,
+            19,
+            0,
+            "Fresh Produce",
+            "expense",
+            "groceries",
+            65000,
+            wallet.id,
+            necessities.id,
+        ),
     ]
     for day_offset, hr, mn, name, ttype, cat, amt, acc_id, jar_id in m0_schedule:
         try_add(
@@ -420,9 +681,11 @@ def reset_and_seed_demo_data(conn: Connection, today: date | None = None) -> Non
 def is_demo_stale(conn: Connection, today: date | None = None) -> bool:
     """Return True if demo data is empty or from a different month than today."""
     ref_today = today or datetime.now(IST).date()
-    row: Any = conn.execute(
-        text("SELECT MAX(occurred_at) AS max_dt FROM transactions")
-    ).mappings().first()
+    row: Any = (
+        conn.execute(text("SELECT MAX(occurred_at) AS max_dt FROM transactions"))
+        .mappings()
+        .first()
+    )
     if row is None or row["max_dt"] is None:
         return True
     max_dt: datetime = row["max_dt"]

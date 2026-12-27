@@ -34,7 +34,9 @@ def test_jan_1_has_nov_dec_and_no_jan_txns_since_cutoff_is_dec_31() -> None:
 def test_multiple_intraday_txns_in_current_month() -> None:
     today = date(2026, 12, 22)
     plan = build_demo_plan(today=today)
-    dec_txns = [t for t in plan.transactions if t.occurred_at.astimezone(IST).month == 12]
+    dec_txns = [
+        t for t in plan.transactions if t.occurred_at.astimezone(IST).month == 12
+    ]
     by_day: dict[date, list[int]] = {}
     for t in dec_txns:
         d = t.occurred_at.astimezone(IST).date()
