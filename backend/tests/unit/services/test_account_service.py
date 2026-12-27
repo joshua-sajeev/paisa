@@ -41,6 +41,7 @@ def _fake_account(
         name=name,
         icon_key="bank",
         balance=0,
+        rollover = True,
         is_primary=is_primary,
         is_archived=is_archived,
     )
