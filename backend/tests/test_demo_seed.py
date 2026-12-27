@@ -1,7 +1,7 @@
 import unittest
 from datetime import date
 
-from backend_python.services.demo_seed import IST, build_demo_plan
+from backend.services.demo_seed import IST, build_demo_plan
 
 
 class TestDemoSeed(unittest.TestCase):

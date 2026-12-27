@@ -12,7 +12,7 @@ from typing import Sequence, Union
 
 from alembic import op
 
-from backend_python.services.demo_seed import reset_and_seed_demo_data
+from backend.services.demo_seed import reset_and_seed_demo_data
 
 revision: str = "d1e2m3o4s5e6"
 down_revision: Union[str, Sequence[str], None] = "ca182b79a411"
