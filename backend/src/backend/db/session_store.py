@@ -26,9 +26,13 @@ class InMemorySessionStore:
         self._sessions: dict[str, Session] = {}
 
     def create(self) -> Session:
+        now = datetime.now(UTC)
+        expired = [k for k, s in self._sessions.items() if now >= s.expires_at]
+        for k in expired:
+            del self._sessions[k]
         session = Session(
             id=generate_session_token(),
-            expires_at=datetime.now(UTC) + self._ttl,
+            expires_at=now + self._ttl,
         )
         self._sessions[session.id] = session
         return session

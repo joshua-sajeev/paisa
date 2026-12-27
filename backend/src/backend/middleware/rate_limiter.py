@@ -4,7 +4,11 @@ from dataclasses import dataclass
 
 from fastapi import Request
 
-from backend.core.config import LOGIN_RATE_BURST, LOGIN_RATE_PER_MINUTE
+from backend.core.config import (
+    LOGIN_RATE_BURST,
+    LOGIN_RATE_PER_MINUTE,
+    TRUST_PROXY_HEADERS,
+)
 from backend.errors.auth import RateLimitExceededError
 
 
@@ -15,12 +19,13 @@ class _Bucket:
 
 
 def get_client_ip(request: Request) -> str:
-    forwarded_for = request.headers.get("X-Forwarded-For")
-    if forwarded_for:
-        return forwarded_for.split(",")[0].strip()
-    real_ip = request.headers.get("X-Real-IP")
-    if real_ip:
-        return real_ip.strip()
+    if TRUST_PROXY_HEADERS:
+        forwarded_for = request.headers.get("X-Forwarded-For")
+        if forwarded_for:
+            return forwarded_for.split(",")[0].strip()
+        real_ip = request.headers.get("X-Real-IP")
+        if real_ip:
+            return real_ip.strip()
     if request.client:
         return request.client.host
     return "unknown"
@@ -40,6 +45,13 @@ class LoginRateLimiter:
     async def check(self, ip: str) -> None:
         async with self._lock:
             now = time.monotonic()
+            stale_cutoff = now - max(300.0, self._burst / max(self._rate, 1e-6))
+            stale_ips = [
+                k for k, b in self._buckets.items() if b.last_refill < stale_cutoff
+            ]
+            for k in stale_ips:
+                del self._buckets[k]
+
             bucket = self._buckets.get(ip)
             if bucket is None:
                 bucket = _Bucket(tokens=self._burst, last_refill=now)

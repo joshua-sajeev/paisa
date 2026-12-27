@@ -442,6 +442,7 @@ async def internal_error_handler(
 _default_frontend_dir = Path(__file__).resolve().parents[3] / "frontend" / "out"
 _frontend_dir = Path(os.getenv("FRONTEND_DIST_DIR", str(_default_frontend_dir)))
 if _frontend_dir.is_dir():
+    _frontend_root = _frontend_dir.resolve()
 
     @app.api_route(
         "/{full_path:path}", methods=["GET", "HEAD"], include_in_schema=False
@@ -449,16 +450,17 @@ if _frontend_dir.is_dir():
     def serve_frontend(full_path: str):
         clean_path = full_path.strip("/")
         if clean_path:
-            html_file = _frontend_dir / f"{clean_path}.html"
-            if html_file.is_file():
-                return FileResponse(html_file)
-            direct_file = _frontend_dir / clean_path
-            if direct_file.is_file():
-                return FileResponse(direct_file)
-            index_file = _frontend_dir / clean_path / "index.html"
-            if index_file.is_file():
-                return FileResponse(index_file)
-        return FileResponse(_frontend_dir / "index.html")
+            for candidate in (
+                _frontend_root / f"{clean_path}.html",
+                _frontend_root / clean_path,
+                _frontend_root / clean_path / "index.html",
+            ):
+                resolved = candidate.resolve()
+                if not resolved.is_relative_to(_frontend_root):
+                    raise HTTPException(status_code=404, detail="Not found")
+                if resolved.is_file():
+                    return FileResponse(resolved)
+        return FileResponse(_frontend_root / "index.html")
 
 
 def main() -> None:
@@ -466,4 +468,5 @@ def main() -> None:
         "backend.main:app",
         host=os.getenv("HOST", "0.0.0.0"),
         port=int(os.getenv("PORT", "8000")),
+        workers=1,
     )
