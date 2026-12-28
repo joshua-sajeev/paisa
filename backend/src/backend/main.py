@@ -48,6 +48,7 @@ from backend.errors.jars import (
     PercentageAllocationExceededError,
 )
 from backend.errors.transactions import (
+    InsufficientBalanceError,
     StatementAccountNotFoundError,
     TransactionError,
     TransactionNotFoundError,
@@ -350,6 +351,8 @@ async def transaction_error_handler(
         status_code, error, code = 404, "NOT_FOUND", "ERR_TRANSACTION_NOT_FOUND"
     elif isinstance(exc, StatementAccountNotFoundError):
         status_code, error, code = 404, "NOT_FOUND", "ERR_ACCOUNT_NOT_FOUND"
+    elif isinstance(exc, InsufficientBalanceError):
+        status_code, error, code = 400, "VALIDATION_ERROR", "ERR_INSUFFICIENT_BALANCE"
     else:
         status_code, error, code = 400, "VALIDATION_ERROR", "ERR_INVALID_TRANSACTION"
     return JSONResponse(

@@ -7,6 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from backend.errors.transactions import (
+    InsufficientBalanceError,
     InvalidTransactionError,
     TransactionNotFoundError,
 )
@@ -127,8 +128,18 @@ class TransactionService:
                     or old["is_master_income"] != txn.is_master_income
                     or old["jar_id"] != txn.jar_id
                 )
-                self._apply_balances(txn, reverse=True, old=old)
-                self._apply_balances(txn, reverse=False)
+                deltas = self._balance_deltas(old, reverse=True)
+                for account_id, delta in self._balance_deltas(
+                    {
+                        "type": txn.type,
+                        "from_account_id": txn.from_account_id,
+                        "to_account_id": txn.to_account_id,
+                        "amount": txn.amount,
+                    },
+                    reverse=False,
+                ).items():
+                    deltas[account_id] = deltas.get(account_id, 0) + delta
+                self._apply_deltas(deltas)
                 if allocation_changed:
                     self.allocation_repository.delete_by_transaction_id(txn.id)
                     self._create_allocations(txn, jar=jar)
@@ -302,6 +313,34 @@ class TransactionService:
             return jar
         return None
 
+    @staticmethod
+    def _balance_deltas(
+        values: dict[str, Any],
+        *,
+        reverse: bool,
+    ) -> dict[UUID, int]:
+        amount = values["amount"]
+        if reverse:
+            amount = -amount
+        deltas: dict[UUID, int] = {}
+        if values["type"] == "income":
+            deltas[values["to_account_id"]] = amount
+        elif values["type"] == "expense":
+            deltas[values["from_account_id"]] = -amount
+        else:
+            deltas[values["from_account_id"]] = -amount
+            deltas[values["to_account_id"]] = amount
+        return deltas
+
+    def _apply_deltas(self, deltas: dict[UUID, int]) -> None:
+        for account_id, delta in deltas.items():
+            if delta == 0:
+                continue
+            if not self.account_repository.adjust_balance(account_id, delta):
+                if delta < 0 and self.account_repository.get_by_id(account_id) is not None:
+                    raise InsufficientBalanceError("Insufficient account balance")
+                raise InvalidTransactionError("Account not found")
+
     def _apply_balances(
         self,
         txn: Transaction,
@@ -315,17 +354,4 @@ class TransactionService:
             "to_account_id": txn.to_account_id,
             "amount": txn.amount,
         }
-        amount = values["amount"]
-        if reverse:
-            amount = -amount
-        deltas: dict[UUID, int] = {}
-        if values["type"] == "income":
-            deltas[values["to_account_id"]] = amount
-        elif values["type"] == "expense":
-            deltas[values["from_account_id"]] = -amount
-        else:
-            deltas[values["from_account_id"]] = -amount
-            deltas[values["to_account_id"]] = amount
-        for account_id, delta in deltas.items():
-            if not self.account_repository.adjust_balance(account_id, delta):
-                raise InvalidTransactionError("Account not found")
+        self._apply_deltas(self._balance_deltas(values, reverse=reverse))

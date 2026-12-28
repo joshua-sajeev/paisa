@@ -8,6 +8,7 @@ import pytest
 from sqlalchemy.exc import IntegrityError
 
 from backend.errors.transactions import (
+    InsufficientBalanceError,
     InvalidTransactionError,
     TransactionNotFoundError,
 )
@@ -555,3 +556,83 @@ def test_invalidate_statement_balances_ist_day_and_today(
     )
 
     assert expected_ist_date == today_ist_date or expected_ist_date != today_ist_date
+
+
+def test_create_expense_insufficient_balance_raises(
+    service: TransactionService,
+    transaction_create: TransactionCreate,
+) -> None:
+    account_id = transaction_create.from_account_id
+    account_repo = cast(MagicMock, service.account_repository)
+    account_repo.get_by_id.return_value = SimpleNamespace(id=account_id, balance=100)
+    account_repo.adjust_balance.return_value = False
+
+    with pytest.raises(InsufficientBalanceError, match="Insufficient account balance"):
+        service.create(transaction_create)
+
+    account_repo.adjust_balance.assert_called_once_with(account_id, -500)
+
+
+def test_update_income_same_account_uses_net_delta(
+    service: TransactionService,
+    mock_repo: MagicMock,
+) -> None:
+    existing = _fake_transaction(transaction_type="income", amount=10_000)
+    account_id = existing.to_account_id
+    mock_repo.get_by_id.return_value = existing
+    account_repo = cast(MagicMock, service.account_repository)
+    account_repo.get_by_id.return_value = SimpleNamespace(id=account_id, balance=2_000)
+    account_repo.adjust_balance.return_value = True
+
+    update_payload = TransactionUpdate(
+        name="Salary",
+        category="other",
+        to_account_id=account_id,
+        amount=12_000,
+    )
+
+    service.update(existing.id, update_payload)
+
+    account_repo.adjust_balance.assert_called_once_with(account_id, 2_000)
+
+
+def test_update_expense_insufficient_balance_raises(
+    service: TransactionService,
+    mock_repo: MagicMock,
+) -> None:
+    existing = _fake_transaction(transaction_type="expense", amount=500)
+    account_id = existing.from_account_id
+    mock_repo.get_by_id.return_value = existing
+    account_repo = cast(MagicMock, service.account_repository)
+    account_repo.get_by_id.return_value = SimpleNamespace(id=account_id, balance=100)
+    account_repo.adjust_balance.return_value = False
+
+    update_payload = TransactionUpdate(
+        name="Groceries",
+        category="groceries",
+        from_account_id=account_id,
+        amount=1_000,
+    )
+
+    with pytest.raises(InsufficientBalanceError, match="Insufficient account balance"):
+        service.update(existing.id, update_payload)
+
+    account_repo.adjust_balance.assert_called_once_with(account_id, -500)
+
+
+def test_delete_income_insufficient_balance_raises(
+    service: TransactionService,
+    mock_repo: MagicMock,
+) -> None:
+    existing = _fake_transaction(transaction_type="income", amount=10_000)
+    account_id = existing.to_account_id
+    mock_repo.get_by_id.return_value = existing
+    account_repo = cast(MagicMock, service.account_repository)
+    account_repo.get_by_id.return_value = SimpleNamespace(id=account_id, balance=2_000)
+    account_repo.adjust_balance.return_value = False
+
+    with pytest.raises(InsufficientBalanceError, match="Insufficient account balance"):
+        service.delete(existing.id)
+
+    account_repo.adjust_balance.assert_called_once_with(account_id, -10_000)
+    mock_repo.delete.assert_not_called()

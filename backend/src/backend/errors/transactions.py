@@ -10,5 +10,9 @@ class InvalidTransactionError(TransactionError):
     pass
 
 
+class InsufficientBalanceError(InvalidTransactionError):
+    pass
+
+
 class StatementAccountNotFoundError(TransactionError):
     pass

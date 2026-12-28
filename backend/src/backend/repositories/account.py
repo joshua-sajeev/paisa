@@ -15,10 +15,11 @@ class AccountRepository:
         return self.db.get(Account, account_id)
 
     def adjust_balance(self, account_id: UUID, delta: int) -> bool:
+        stmt = update(Account).where(Account.id == account_id)
+        if delta < 0:
+            stmt = stmt.where(Account.balance + delta >= 0)
         result = self.db.execute(
-            update(Account)
-            .where(Account.id == account_id)
-            .values(balance=Account.balance + delta, updated_at=func.now())
+            stmt.values(balance=Account.balance + delta, updated_at=func.now())
         )
         return result.rowcount > 0
 
