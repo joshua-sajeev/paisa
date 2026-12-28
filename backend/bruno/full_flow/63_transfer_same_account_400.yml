@@ -1,0 +1,35 @@
+info:
+  name: transfer_same_account_400
+  type: http
+  seq: 64
+
+http:
+  method: POST
+  url: "{{base_url}}/transactions"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Same Account Transfer",
+        "type": "transfer",
+        "category": "transfer",
+        "from_account_id": "{{hdfc_account_id}}",
+        "to_account_id": "{{hdfc_account_id}}",
+        "amount": 1000,
+        "occurred_at": "{{flow_recent_expense_at}}"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Same-account transfer is rejected with 400", function () {
+          expect(res.getStatus()).to.equal(400);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,0 +1,44 @@
+info:
+  name: create_template
+  type: http
+  seq: 39
+
+http:
+  method: POST
+  url: "{{base_url}}/templates"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Coffee Template",
+        "type": "expense",
+        "category": "food",
+        "from_account_id": "{{hdfc_account_id}}",
+        "jar_id": "{{leisure_jar_id}}",
+        "amount": 15000
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = res.getBody();
+        if (body && body.id) {
+          bru.setEnvVar("template_id", body.id);
+        }
+    - type: tests
+      code: |-
+        test("Create template returns 201", function () {
+          expect(res.getStatus()).to.equal(201);
+          const body = res.getBody();
+          expect(body).to.have.property("id").that.is.a("string");
+          expect(body).to.have.property("name", "Coffee Template");
+          expect(body).to.have.property("is_archived", false);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

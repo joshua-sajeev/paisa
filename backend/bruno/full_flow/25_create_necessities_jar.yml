@@ -1,0 +1,39 @@
+info:
+  name: create_necessities_jar
+  type: http
+  seq: 26
+
+http:
+  method: POST
+  url: "{{base_url}}/jars"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Necessities",
+        "rollover": true
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const jar = res.getBody();
+        if (jar && jar.id) {
+          bru.setEnvVar("necessities_jar_id", jar.id);
+        }
+    - type: tests
+      code: |-
+        test("Create rollover remainder jar", function () {
+          expect(res.getStatus()).to.equal(201);
+          expect(res.getBody()).to.have.property("name", "Necessities");
+          expect(res.getBody()).to.have.property("allocation_type", "remainder");
+          expect(res.getBody()).to.have.property("rollover", true);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

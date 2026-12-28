@@ -337,7 +337,10 @@ class TransactionService:
             if delta == 0:
                 continue
             if not self.account_repository.adjust_balance(account_id, delta):
-                if delta < 0 and self.account_repository.get_by_id(account_id) is not None:
+                if (
+                    delta < 0
+                    and self.account_repository.get_by_id(account_id) is not None
+                ):
                     raise InsufficientBalanceError("Insufficient account balance")
                 raise InvalidTransactionError("Account not found")
 

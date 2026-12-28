@@ -1,0 +1,23 @@
+info:
+  name: delete_edit_target_expense
+  type: http
+  seq: 72
+
+http:
+  method: DELETE
+  url: "{{base_url}}/transactions/{{edit_transaction_id}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Delete updated expense", function () {
+          expect(res.getStatus()).to.equal(204);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

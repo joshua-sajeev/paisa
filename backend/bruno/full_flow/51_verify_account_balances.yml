@@ -1,0 +1,38 @@
+info:
+  name: verify_account_balances
+  type: http
+  seq: 52
+
+http:
+  method: GET
+  url: "{{base_url}}/accounts?include_archived=true"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("All three accounts have expected final balances", function () {
+          expect(res.getStatus()).to.equal(200);
+          const accounts = res.getBody();
+          expect(accounts.length).to.equal(3);
+
+          const expected = [
+            ["HDFC", 375000, true],
+            ["SBI", 0, false],
+            ["FBI", 0, false]
+          ];
+
+          for (const [name, balance, primary] of expected) {
+            const account = accounts.find((item) => item.name === name);
+            expect(account, `${name} exists`).to.exist;
+            expect(account.balance).to.equal(balance);
+            expect(account.is_primary).to.equal(primary);
+          }
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,0 +1,37 @@
+info:
+  name: verify_next_month_jar_balance_offsets
+  type: http
+  seq: 85
+
+http:
+  method: GET
+  url: "{{base_url}}/jars?start_date={{flow_next_month_start}}&end_date={{flow_next_month_end}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("20000 paise allocation offsets each 10000 paise negative carry", function () {
+          expect(res.getStatus()).to.equal(200);
+          const jars = res.getBody();
+          const expected = [
+            ["Giving", -10000, 20000, 0, 10000],
+            ["Leisure", -10000, 20000, 0, 10000]
+          ];
+
+          for (const [name, carry, allocated, used, available] of expected) {
+            const jar = jars.find((item) => item.name === name);
+            expect(jar, `${name} exists`).to.exist;
+            expect(jar.carry_in).to.equal(carry);
+            expect(jar.allocated_amount).to.equal(allocated);
+            expect(jar.used_amount).to.equal(used);
+            expect(jar.available_amount).to.equal(available);
+          }
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

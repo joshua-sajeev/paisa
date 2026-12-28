@@ -1,0 +1,38 @@
+info:
+  name: create_savings_account
+  type: http
+  seq: 13
+
+http:
+  method: POST
+  url: "{{base_url}}/accounts"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "SBI",
+        "icon_key": "bank"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const account = res.getBody();
+        if (account && account.id) {
+          bru.setEnvVar("sbi_account_id", account.id);
+        }
+    - type: tests
+      code: |-
+        test("Create SBI savings account", function () {
+          expect(res.getStatus()).to.equal(201);
+          expect(res.getBody()).to.have.property("name", "SBI");
+          expect(res.getBody()).to.have.property("is_primary", false);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,0 +1,38 @@
+info:
+  name: create_primary_account
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{base_url}}/accounts"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "HDFC",
+        "icon_key": "bank"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const account = res.getBody();
+        if (account && account.id) {
+          bru.setEnvVar("hdfc_account_id", account.id);
+        }
+    - type: tests
+      code: |-
+        test("Create HDFC primary account", function () {
+          expect(res.getStatus()).to.equal(201);
+          expect(res.getBody()).to.have.property("name", "HDFC");
+          expect(res.getBody()).to.have.property("is_primary", true);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

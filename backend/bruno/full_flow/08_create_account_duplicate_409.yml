@@ -1,0 +1,30 @@
+info:
+  name: create_account_duplicate_409
+  type: http
+  seq: 9
+
+http:
+  method: POST
+  url: "{{base_url}}/accounts"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "HDFC"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Duplicate account name returns 409", function () {
+          expect(res.getStatus()).to.equal(409);
+          expect(res.getBody()).to.have.property("code", "ERR_ACCOUNT_EXISTS");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,0 +1,39 @@
+info:
+  name: create_previous_month_expense
+  type: http
+  seq: 48
+
+http:
+  method: POST
+  url: "{{base_url}}/transactions"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Previous Month Expense",
+        "type": "expense",
+        "category": "housing",
+        "from_account_id": "{{hdfc_account_id}}",
+        "jar_id": "{{necessities_jar_id}}",
+        "amount": 50000,
+        "occurred_at": "{{flow_previous_month_expense_at}}",
+        "is_master_income": false
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Create expense last month", function () {
+          expect(res.getStatus()).to.equal(201);
+          expect(res.getBody()).to.have.property("name", "Previous Month Expense");
+          expect(res.getBody()).to.have.property("amount", 50000);
+          expect(res.getBody()).to.have.property("jar_id", bru.getEnvVar("necessities_jar_id"));
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

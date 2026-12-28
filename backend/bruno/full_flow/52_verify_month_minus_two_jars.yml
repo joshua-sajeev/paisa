@@ -1,0 +1,39 @@
+info:
+  name: verify_month_minus_two_jars
+  type: http
+  seq: 53
+
+http:
+  method: GET
+  url: "{{base_url}}/jars?start_date={{flow_month_minus_two_start}}&end_date={{flow_month_minus_two_end}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("First month starts with no carry-in", function () {
+          expect(res.getStatus()).to.equal(200);
+          const jars = res.getBody();
+          const expected = [
+            ["Necessities", 0, 125000, 100000, 25000],
+            ["Giving", 0, 25000, 0, 25000],
+            ["Leisure", 0, 37500, 0, 37500],
+            ["Investment", 0, 62500, 0, 62500]
+          ];
+
+          for (const [name, carry, allocated, used, available] of expected) {
+            const jar = jars.find((item) => item.name === name);
+            expect(jar, `${name} exists`).to.exist;
+            expect(jar.carry_in).to.equal(carry);
+            expect(jar.allocated_amount).to.equal(allocated);
+            expect(jar.used_amount).to.equal(used);
+            expect(jar.available_amount).to.equal(available);
+          }
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

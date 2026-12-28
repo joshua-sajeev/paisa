@@ -1,0 +1,41 @@
+info:
+  name: create_giving_jar
+  type: http
+  seq: 27
+
+http:
+  method: POST
+  url: "{{base_url}}/jars"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Giving",
+        "allocation_value": 10,
+        "rollover": true
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const jar = res.getBody();
+        if (jar && jar.id) {
+          bru.setEnvVar("giving_jar_id", jar.id);
+        }
+    - type: tests
+      code: |-
+        test("Create 10 percent rollover jar", function () {
+          expect(res.getStatus()).to.equal(201);
+          expect(res.getBody()).to.have.property("name", "Giving");
+          expect(res.getBody()).to.have.property("allocation_type", "percentage");
+          expect(res.getBody()).to.have.property("allocation_value", 10);
+          expect(res.getBody()).to.have.property("rollover", true);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

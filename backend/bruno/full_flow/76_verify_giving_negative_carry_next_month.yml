@@ -1,0 +1,29 @@
+info:
+  name: verify_giving_negative_carry_next_month
+  type: http
+  seq: 77
+
+http:
+  method: GET
+  url: "{{base_url}}/jars?start_date={{flow_next_month_start}}&end_date={{flow_next_month_end}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Giving negative balance carries into next month", function () {
+          expect(res.getStatus()).to.equal(200);
+          const giving = res.getBody().find((item) => item.name === "Giving");
+          expect(giving, "Giving exists").to.exist;
+          expect(giving.carry_in).to.equal(-4900);
+          expect(giving.allocated_amount).to.equal(0);
+          expect(giving.used_amount).to.equal(0);
+          expect(giving.available_amount).to.equal(-4900);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

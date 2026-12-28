@@ -1,0 +1,38 @@
+info:
+  name: odd_master_income_rounding
+  type: http
+  seq: 67
+
+http:
+  method: POST
+  url: "{{base_url}}/transactions"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Odd Master Income",
+        "type": "income",
+        "category": "other",
+        "to_account_id": "{{hdfc_account_id}}",
+        "amount": 1001,
+        "occurred_at": "{{flow_recent_income_at}}",
+        "is_master_income": true
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Odd master income is accepted for remainder rounding check", function () {
+          expect(res.getStatus()).to.equal(201);
+          const body = res.getBody();
+          expect(body).to.have.property("amount", 1001);
+          expect(body).to.have.property("is_master_income", true);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

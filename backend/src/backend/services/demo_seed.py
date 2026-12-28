@@ -134,15 +134,15 @@ def build_demo_plan(today: date | None = None) -> DemoPlan:
     m1 = _prev_month_start(m0)
     m2 = _prev_month_start(m1)
 
-    hdfc = DemoAccountSpec(uuid.uuid4(), "HDFC Bank", "bank", True)
+    hdfc = DemoAccountSpec(uuid.uuid4(), "HDFC", "bank", True)
     sbi = DemoAccountSpec(uuid.uuid4(), "SBI", "bank", False)
-    fbi = DemoAccountSpec(uuid.uuid4(), "Federal Bank", "bank", False)
-    wallet = DemoAccountSpec(uuid.uuid4(), "Cash Wallet", "wallet", False)
+    fbi = DemoAccountSpec(uuid.uuid4(), "FBI", "bank", False)
+    wallet = DemoAccountSpec(uuid.uuid4(), "Wallet", "wallet", False)
     accounts = [hdfc, sbi, fbi, wallet]
 
     necessities = DemoJarSpec(uuid.uuid4(), "Necessities", "home", "remainder", 0, True)
     giving = DemoJarSpec(uuid.uuid4(), "Giving", "heart", "percentage", 10, True)
-    leisure = DemoJarSpec(uuid.uuid4(), "Leisure", "sparkles", "percentage", 15, True)
+    leisure = DemoJarSpec(uuid.uuid4(), "Leisure", "sparkles", "percentage", 15, False)
     investment = DemoJarSpec(
         uuid.uuid4(), "Investment", "trending-up", "percentage", 25, True
     )

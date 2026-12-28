@@ -1,0 +1,30 @@
+info:
+  name: update_temp_jar
+  type: http
+  seq: 32
+
+http:
+  method: PATCH
+  url: "{{base_url}}/jars/{{temp_jar_id}}"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Edit and Delete Check Updated"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Update jar returns 200", function () {
+          expect(res.getStatus()).to.equal(200);
+          expect(res.getBody()).to.have.property("message", "Jar updated successfully");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

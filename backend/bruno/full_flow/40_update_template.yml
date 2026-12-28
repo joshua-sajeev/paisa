@@ -1,0 +1,32 @@
+info:
+  name: update_template
+  type: http
+  seq: 41
+
+http:
+  method: PATCH
+  url: "{{base_url}}/templates/{{template_id}}"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Coffee Template Updated",
+        "amount": 20000
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Update template returns 200", function () {
+          expect(res.getStatus()).to.equal(200);
+          expect(res.getBody()).to.have.property("name", "Coffee Template Updated");
+          expect(res.getBody()).to.have.property("amount", 20000);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

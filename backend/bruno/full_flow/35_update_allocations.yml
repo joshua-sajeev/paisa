@@ -1,0 +1,51 @@
+info:
+  name: update_allocations
+  type: http
+  seq: 36
+
+http:
+  method: PATCH
+  url: "{{base_url}}/jars/allocations"
+  body:
+    type: json
+    data: |-
+      {
+        "allocations": [
+          {
+            "id": "{{necessities_jar_id}}",
+            "allocation_type": "remainder",
+            "allocation_value": 0
+          },
+          {
+            "id": "{{giving_jar_id}}",
+            "allocation_type": "percentage",
+            "allocation_value": 10
+          },
+          {
+            "id": "{{leisure_jar_id}}",
+            "allocation_type": "percentage",
+            "allocation_value": 15
+          },
+          {
+            "id": "{{investment_jar_id}}",
+            "allocation_type": "percentage",
+            "allocation_value": 25
+          }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Update allocations returns 200", function () {
+          expect(res.getStatus()).to.equal(200);
+          expect(res.getBody()).to.have.property("message", "Jar allocations updated successfully");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

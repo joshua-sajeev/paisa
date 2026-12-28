@@ -1,0 +1,40 @@
+info:
+  name: transfer_between_accounts
+  type: http
+  seq: 65
+
+http:
+  method: POST
+  url: "{{base_url}}/transactions"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "HDFC to SBI transfer",
+        "type": "transfer",
+        "category": "transfer",
+        "from_account_id": "{{hdfc_account_id}}",
+        "to_account_id": "{{sbi_account_id}}",
+        "amount": 10000,
+        "occurred_at": "{{flow_recent_expense_at}}"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Transfer moves funds between accounts", function () {
+          expect(res.getStatus()).to.equal(201);
+          const body = res.getBody();
+          expect(body).to.have.property("type", "transfer");
+          expect(body).to.have.property("amount", 10000);
+          expect(body).to.have.property("from_account_id", bru.getEnvVar("hdfc_account_id"));
+          expect(body).to.have.property("to_account_id", bru.getEnvVar("sbi_account_id"));
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

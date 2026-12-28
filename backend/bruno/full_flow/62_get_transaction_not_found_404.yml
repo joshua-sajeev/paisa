@@ -1,0 +1,23 @@
+info:
+  name: get_transaction_not_found_404
+  type: http
+  seq: 63
+
+http:
+  method: GET
+  url: "{{base_url}}/transactions/00000000-0000-0000-0000-000000000000"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Missing transaction returns 404", function () {
+          expect(res.getStatus()).to.equal(404);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

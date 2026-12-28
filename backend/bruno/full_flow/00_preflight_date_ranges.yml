@@ -1,0 +1,59 @@
+info:
+  name: preflight_date_ranges
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{base_url}}/demo/mode"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const now = new Date(Date.now() + 330 * 60 * 1000);
+        const year = now.getUTCFullYear();
+        const month = now.getUTCMonth() + 1;
+        const day = now.getUTCDate();
+        const ymd = (date) => [
+          date.getUTCFullYear(),
+          String(date.getUTCMonth() + 1).padStart(2, "0"),
+          String(date.getUTCDate()).padStart(2, "0")
+        ].join("-");
+        const monthStart = (offset) => new Date(Date.UTC(year, month - 1 + offset, 1));
+        const monthEnd = (date) => new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0));
+        const datedAt = (date, dateOfMonth, time) => `${ymd(new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), dateOfMonth)))}T${time}+05:30`;
+        const monthMinusTwo = monthStart(-2);
+        const previousMonth = monthStart(-1);
+        const currentMonth = monthStart(0);
+        const nextMonth = monthStart(1);
+        const throughYesterday = new Date(Date.UTC(year, month - 1, day > 1 ? day - 1 : 1));
+
+        bru.setEnvVar("flow_month_minus_two_start", ymd(monthMinusTwo));
+        bru.setEnvVar("flow_month_minus_two_end", ymd(monthEnd(monthMinusTwo)));
+        bru.setEnvVar("flow_previous_month_start", ymd(previousMonth));
+        bru.setEnvVar("flow_previous_month_end", ymd(monthEnd(previousMonth)));
+        bru.setEnvVar("flow_current_month_start", ymd(currentMonth));
+        bru.setEnvVar("flow_next_month_start", ymd(nextMonth));
+        bru.setEnvVar("flow_next_month_end", ymd(monthEnd(nextMonth)));
+        bru.setEnvVar("flow_next_month_income_at", datedAt(nextMonth, 5, "09:00:00"));
+        bru.setEnvVar("flow_through_yesterday", ymd(throughYesterday));
+        bru.setEnvVar("flow_month_minus_two_income_at", datedAt(monthMinusTwo, 5, "09:00:00"));
+        bru.setEnvVar("flow_month_minus_two_expense_at", datedAt(monthMinusTwo, 6, "18:00:00"));
+        bru.setEnvVar("flow_previous_month_income_at", datedAt(previousMonth, 5, "09:00:00"));
+        bru.setEnvVar("flow_previous_month_expense_at", datedAt(previousMonth, 6, "18:00:00"));
+        bru.setEnvVar("flow_recent_income_at", `${ymd(throughYesterday)}T09:00:00+05:30`);
+        bru.setEnvVar("flow_recent_expense_at", `${ymd(throughYesterday)}T18:00:00+05:30`);
+    - type: tests
+      code: |-
+        test("Full flow requires authentication mode, not demo mode", function () {
+          expect(res.getStatus()).to.equal(200);
+          expect(res.getBody()).to.have.property("enabled", false);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

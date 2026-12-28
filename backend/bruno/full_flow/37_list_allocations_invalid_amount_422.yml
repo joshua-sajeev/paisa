@@ -1,0 +1,23 @@
+info:
+  name: list_allocations_invalid_amount_422
+  type: http
+  seq: 38
+
+http:
+  method: GET
+  url: "{{base_url}}/allocations?min_amount=-1"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Negative min_amount returns 422", function () {
+          expect(res.getStatus()).to.equal(422);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

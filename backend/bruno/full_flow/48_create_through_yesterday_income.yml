@@ -1,0 +1,38 @@
+info:
+  name: create_through_yesterday_income
+  type: http
+  seq: 49
+
+http:
+  method: POST
+  url: "{{base_url}}/transactions"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Through Yesterday Income",
+        "type": "income",
+        "category": "other",
+        "to_account_id": "{{hdfc_account_id}}",
+        "amount": 100000,
+        "occurred_at": "{{flow_recent_income_at}}",
+        "is_master_income": true
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Create master income through yesterday", function () {
+          expect(res.getStatus()).to.equal(201);
+          expect(res.getBody()).to.have.property("name", "Through Yesterday Income");
+          expect(res.getBody()).to.have.property("amount", 100000);
+          expect(res.getBody()).to.have.property("is_master_income", true);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

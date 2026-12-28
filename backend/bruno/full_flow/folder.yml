@@ -1,0 +1,7 @@
+info:
+  name: full_flow
+  type: folder
+  seq: 2
+
+request:
+  auth: inherit

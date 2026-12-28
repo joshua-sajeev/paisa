@@ -1,0 +1,39 @@
+info:
+  name: non_master_income
+  type: http
+  seq: 66
+
+http:
+  method: POST
+  url: "{{base_url}}/transactions"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Non-Master Income",
+        "type": "income",
+        "category": "other",
+        "to_account_id": "{{fbi_account_id}}",
+        "amount": 1000,
+        "occurred_at": "{{flow_recent_income_at}}",
+        "is_master_income": false
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Non-master income saves without triggering master allocation", function () {
+          expect(res.getStatus()).to.equal(201);
+          const body = res.getBody();
+          expect(body).to.have.property("amount", 1000);
+          expect(body).to.have.property("is_master_income", false);
+          expect(body.jar_id).to.be.null;
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,0 +1,35 @@
+info:
+  name: invalid_transaction_negative_amount_422
+  type: http
+  seq: 60
+
+http:
+  method: POST
+  url: "{{base_url}}/transactions"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Negative Amount",
+        "type": "expense",
+        "category": "other",
+        "from_account_id": "{{hdfc_account_id}}",
+        "jar_id": "{{leisure_jar_id}}",
+        "amount": -500,
+        "occurred_at": "{{flow_recent_expense_at}}"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Negative amount transaction is rejected with 422", function () {
+          expect(res.getStatus()).to.equal(422);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,0 +1,30 @@
+info:
+  name: failed_login
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{base_url}}/login"
+  body:
+    type: json
+    data: |-
+      {
+        "pin": "456465"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Wrong PIN is rejected", function () {
+          expect(res.getStatus()).to.equal(401);
+          expect(res.getBody()).to.have.property("code", "ERR_INVALID_CREDENTIALS");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

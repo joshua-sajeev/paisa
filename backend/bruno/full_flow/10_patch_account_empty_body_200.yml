@@ -1,0 +1,27 @@
+info:
+  name: patch_account_empty_body_200
+  type: http
+  seq: 11
+
+http:
+  method: PATCH
+  url: "{{base_url}}/accounts/{{hdfc_account_id}}"
+  body:
+    type: json
+    data: |-
+      {}
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Empty patch body returns 200", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

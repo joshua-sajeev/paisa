@@ -1,0 +1,39 @@
+info:
+  name: giving_income_next_month
+  type: http
+  seq: 83
+
+http:
+  method: POST
+  url: "{{base_url}}/transactions"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Giving 200 Next Month",
+        "type": "income",
+        "category": "other",
+        "to_account_id": "{{hdfc_account_id}}",
+        "jar_id": "{{giving_jar_id}}",
+        "amount": 20000,
+        "occurred_at": "{{flow_next_month_income_at}}",
+        "is_master_income": false
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Allocate 20000 paise directly to Giving next month", function () {
+          expect(res.getStatus()).to.equal(201);
+          expect(res.getBody()).to.have.property("amount", 20000);
+          expect(res.getBody()).to.have.property("jar_id", bru.getEnvVar("giving_jar_id"));
+          expect(res.getBody()).to.have.property("is_master_income", false);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

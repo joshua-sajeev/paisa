@@ -1,0 +1,39 @@
+info:
+  name: create_through_yesterday_expense
+  type: http
+  seq: 50
+
+http:
+  method: POST
+  url: "{{base_url}}/transactions"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Through Yesterday Expense",
+        "type": "expense",
+        "category": "housing",
+        "from_account_id": "{{hdfc_account_id}}",
+        "jar_id": "{{necessities_jar_id}}",
+        "amount": 25000,
+        "occurred_at": "{{flow_recent_expense_at}}",
+        "is_master_income": false
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Create expense through yesterday", function () {
+          expect(res.getStatus()).to.equal(201);
+          expect(res.getBody()).to.have.property("name", "Through Yesterday Expense");
+          expect(res.getBody()).to.have.property("amount", 25000);
+          expect(res.getBody()).to.have.property("jar_id", bru.getEnvVar("necessities_jar_id"));
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

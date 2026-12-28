@@ -1,7 +1,7 @@
 info:
   name: reset_demo
   type: http
-  seq: 2
+  seq: 1
 http:
   method: POST
   url: '{{base_url}}/demo/reset'
@@ -21,6 +21,7 @@ runtime:
           if (res.getStatus() === 200) {
             expect(body).to.have.property("message", "Demo data reset");
           } else {
-            expect(body).to.have.property("detail");
+            expect(body).to.have.property("code", "ERR_HTTP_ERROR");
+            expect(body).to.have.property("message");
           }
         });

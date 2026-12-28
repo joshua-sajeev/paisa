@@ -13,12 +13,14 @@ def test_dec_22_cutoff_is_yesterday_and_balances_non_negative() -> None:
     assert any(d.month == 10 for d in dates)
     assert any(d.month == 11 for d in dates)
     assert any(d.month == 12 for d in dates)
-    assert all(j.rollover for j in plan.jars)
+    assert all(
+        (not j.rollover if j.name == "Leisure" else j.rollover) for j in plan.jars
+    )
     assert all(b >= 0 for b in plan.account_balances.values())
     assert all(b >= 0 for b in plan.jar_balances.values())
     by_name = {a.name: plan.account_balances[a.id] for a in plan.accounts}
     assert by_name["SBI"] > 0
-    assert by_name["Federal Bank"] > 0
+    assert by_name["FBI"] > 0
 
 
 def test_jan_1_has_nov_dec_and_no_jan_txns_since_cutoff_is_dec_31() -> None:

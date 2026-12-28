@@ -1,0 +1,38 @@
+info:
+  name: create_month_minus_two_income
+  type: http
+  seq: 45
+
+http:
+  method: POST
+  url: "{{base_url}}/transactions"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Month -2 Income",
+        "type": "income",
+        "category": "other",
+        "to_account_id": "{{hdfc_account_id}}",
+        "amount": 250000,
+        "occurred_at": "{{flow_month_minus_two_income_at}}",
+        "is_master_income": true
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Create master income two months ago", function () {
+          expect(res.getStatus()).to.equal(201);
+          expect(res.getBody()).to.have.property("name", "Month -2 Income");
+          expect(res.getBody()).to.have.property("amount", 250000);
+          expect(res.getBody()).to.have.property("is_master_income", true);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

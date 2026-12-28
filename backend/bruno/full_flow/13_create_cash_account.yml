@@ -1,0 +1,38 @@
+info:
+  name: create_cash_account
+  type: http
+  seq: 14
+
+http:
+  method: POST
+  url: "{{base_url}}/accounts"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "FBI",
+        "icon_key": "wallet"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const account = res.getBody();
+        if (account && account.id) {
+          bru.setEnvVar("fbi_account_id", account.id);
+        }
+    - type: tests
+      code: |-
+        test("Create FBI cash account", function () {
+          expect(res.getStatus()).to.equal(201);
+          expect(res.getBody()).to.have.property("name", "FBI");
+          expect(res.getBody()).to.have.property("is_primary", false);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

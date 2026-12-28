@@ -1,0 +1,26 @@
+info:
+  name: verify_negative_jar_balance
+  type: http
+  seq: 74
+
+http:
+  method: GET
+  url: "{{base_url}}/jars?start_date={{flow_current_month_start}}&end_date={{flow_through_yesterday}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Leisure available_amount goes negative after overdraw", function () {
+          expect(res.getStatus()).to.equal(200);
+          const leisure = res.getBody().find((item) => item.name === "Leisure");
+          expect(leisure, "Leisure exists").to.exist;
+          expect(leisure.available_amount).to.equal(-4850);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

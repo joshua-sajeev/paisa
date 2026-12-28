@@ -1,0 +1,38 @@
+info:
+  name: negative_giving_balance_expense
+  type: http
+  seq: 75
+
+http:
+  method: POST
+  url: "{{base_url}}/transactions"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Overdraw Giving",
+        "type": "expense",
+        "category": "other",
+        "from_account_id": "{{hdfc_account_id}}",
+        "jar_id": "{{giving_jar_id}}",
+        "amount": 60000,
+        "occurred_at": "{{flow_recent_expense_at}}",
+        "is_master_income": false
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Expense exceeding Giving available amount is allowed and tracked", function () {
+          expect(res.getStatus()).to.equal(201);
+          expect(res.getBody()).to.have.property("amount", 60000);
+          expect(res.getBody()).to.have.property("jar_id", bru.getEnvVar("giving_jar_id"));
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

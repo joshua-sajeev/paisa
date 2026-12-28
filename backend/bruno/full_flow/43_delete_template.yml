@@ -1,0 +1,23 @@
+info:
+  name: delete_template
+  type: http
+  seq: 44
+
+http:
+  method: DELETE
+  url: "{{base_url}}/templates/{{template_id}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Delete template returns 204", function () {
+          expect(res.getStatus()).to.equal(204);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -4,8 +4,6 @@ variables:
     value: http://localhost:8000
   - name: base_url
     value: http://localhost:8000/api/v1
-  - name: account_id
-    value: ""
   - name: hdfc_account_id
     value: ""
   - name: sbi_account_id
@@ -16,17 +14,17 @@ variables:
     value: ""
   - name: tbd_account_id
     value: ""
-  - name: jar_id
+  - name: necessities_jar_id
     value: ""
-  - name: jar_necessities_id
+  - name: giving_jar_id
     value: ""
-  - name: jar_giving_id
+  - name: leisure_jar_id
     value: ""
-  - name: jar_leisure_id
+  - name: investment_jar_id
     value: ""
-  - name: jar_investment_id
+  - name: temp_jar_id
     value: ""
-  - name: jar_edit_delete_id
+  - name: template_id
     value: ""
-  - name: transaction_id
+  - name: edit_transaction_id
     value: ""

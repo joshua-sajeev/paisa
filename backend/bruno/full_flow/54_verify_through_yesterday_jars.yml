@@ -1,0 +1,39 @@
+info:
+  name: verify_through_yesterday_jars
+  type: http
+  seq: 55
+
+http:
+  method: GET
+  url: "{{base_url}}/jars?start_date={{flow_current_month_start}}&end_date={{flow_through_yesterday}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Current month applies carry rules through yesterday", function () {
+          expect(res.getStatus()).to.equal(200);
+          const jars = res.getBody();
+          const expected = [
+            ["Necessities", 75000, 50000, 25000, 100000],
+            ["Giving", 45000, 10000, 0, 55000],
+            ["Leisure", 0, 15000, 0, 15000],
+            ["Investment", 112500, 25000, 0, 137500]
+          ];
+
+          for (const [name, carry, allocated, used, available] of expected) {
+            const jar = jars.find((item) => item.name === name);
+            expect(jar, `${name} exists`).to.exist;
+            expect(jar.carry_in).to.equal(carry);
+            expect(jar.allocated_amount).to.equal(allocated);
+            expect(jar.used_amount).to.equal(used);
+            expect(jar.available_amount).to.equal(available);
+          }
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

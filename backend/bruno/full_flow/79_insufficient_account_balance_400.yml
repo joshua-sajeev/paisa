@@ -1,0 +1,36 @@
+info:
+  name: insufficient_account_balance_400
+  type: http
+  seq: 80
+
+http:
+  method: POST
+  url: "{{base_url}}/transactions"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "FBI insufficient-balance check",
+        "type": "expense",
+        "category": "other",
+        "from_account_id": "{{fbi_account_id}}",
+        "amount": 50000,
+        "occurred_at": "{{flow_recent_expense_at}}",
+        "is_master_income": false
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Expense exceeding account balance is rejected with 400 ERR_INSUFFICIENT_BALANCE", function () {
+          expect(res.getStatus()).to.equal(400);
+          expect(res.getBody()).to.have.property("code", "ERR_INSUFFICIENT_BALANCE");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

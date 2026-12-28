@@ -1,0 +1,43 @@
+info:
+  name: create_edit_target_expense
+  type: http
+  seq: 69
+
+http:
+  method: POST
+  url: "{{base_url}}/transactions"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Edit Target",
+        "type": "expense",
+        "category": "entertainment",
+        "from_account_id": "{{hdfc_account_id}}",
+        "jar_id": "{{leisure_jar_id}}",
+        "amount": 2500,
+        "occurred_at": "{{flow_recent_expense_at}}",
+        "is_master_income": false
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = res.getBody();
+        if (body && body.id) {
+          bru.setEnvVar("edit_transaction_id", body.id);
+        }
+    - type: tests
+      code: |-
+        test("Create expense for edit/delete test", function () {
+          expect(res.getStatus()).to.equal(201);
+          expect(res.getBody()).to.have.property("amount", 2500);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

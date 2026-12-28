@@ -1,0 +1,38 @@
+info:
+  name: adjust_giving_negative_to_100
+  type: http
+  seq: 81
+
+http:
+  method: POST
+  url: "{{base_url}}/transactions"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Giving Final 51 Overdraw",
+        "type": "expense",
+        "category": "other",
+        "from_account_id": "{{hdfc_account_id}}",
+        "jar_id": "{{giving_jar_id}}",
+        "amount": 5100,
+        "occurred_at": "{{flow_recent_expense_at}}",
+        "is_master_income": false
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Set Giving cumulative deficit to 10000 paise", function () {
+          expect(res.getStatus()).to.equal(201);
+          expect(res.getBody()).to.have.property("amount", 5100);
+          expect(res.getBody()).to.have.property("jar_id", bru.getEnvVar("giving_jar_id"));
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

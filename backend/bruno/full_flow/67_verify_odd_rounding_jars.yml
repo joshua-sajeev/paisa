@@ -1,0 +1,39 @@
+info:
+  name: verify_odd_rounding_jars
+  type: http
+  seq: 68
+
+http:
+  method: GET
+  url: "{{base_url}}/jars?start_date={{flow_current_month_start}}&end_date={{flow_through_yesterday}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Odd master income gives remainder to Necessities and non-master income does not allocate", function () {
+          expect(res.getStatus()).to.equal(200);
+          const jars = res.getBody();
+          const expected = [
+            ["Necessities", 75000, 50501, 25000, 100501],
+            ["Giving", 45000, 10100, 0, 55100],
+            ["Leisure", 0, 15150, 0, 15150],
+            ["Investment", 112500, 25250, 0, 137750]
+          ];
+
+          for (const [name, carry, allocated, used, available] of expected) {
+            const jar = jars.find((item) => item.name === name);
+            expect(jar, `${name} exists`).to.exist;
+            expect(jar.carry_in).to.equal(carry);
+            expect(jar.allocated_amount).to.equal(allocated);
+            expect(jar.used_amount).to.equal(used);
+            expect(jar.available_amount).to.equal(available);
+          }
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,0 +1,23 @@
+info:
+  name: logout_for_auth_checks
+  type: http
+  seq: 86
+
+http:
+  method: POST
+  url: "{{base_url}}/logout"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Logout clears authenticated session", function () {
+          expect(res.getStatus()).to.equal(204);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

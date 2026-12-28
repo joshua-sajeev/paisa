@@ -1,0 +1,46 @@
+info:
+  name: verify_account_statement
+  type: http
+  seq: 51
+
+http:
+  method: GET
+  url: "{{base_url}}/accounts/{{hdfc_account_id}}/statement?limit=100"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Statement lists all six month-spanning transactions", function () {
+          expect(res.getStatus()).to.equal(200);
+          const body = res.getBody();
+          expect(body.account).to.have.property("id", bru.getEnvVar("hdfc_account_id"));
+          expect(body.transactions).to.be.an("array");
+          expect(body.total).to.equal(6);
+
+          const expected = [
+            ["Month -2 Income", "income", 250000, "flow_month_minus_two_income_at"],
+            ["Month -2 Expense", "expense", 100000, "flow_month_minus_two_expense_at"],
+            ["Previous Month Income", "income", 200000, "flow_previous_month_income_at"],
+            ["Previous Month Expense", "expense", 50000, "flow_previous_month_expense_at"],
+            ["Through Yesterday Income", "income", 100000, "flow_recent_income_at"],
+            ["Through Yesterday Expense", "expense", 25000, "flow_recent_expense_at"]
+          ];
+
+          for (const [name, type, amount, dateVariable] of expected) {
+            const transaction = body.transactions.find((item) => item.name === name);
+            expect(transaction, `${name} is present in statement`).to.exist;
+            expect(transaction.type).to.equal(type);
+            expect(transaction.amount).to.equal(type === "expense" ? -amount : amount);
+            expect(transaction.occurred_at.startsWith(
+              bru.getEnvVar(dateVariable).slice(0, 10)
+            )).to.equal(true);
+          }
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

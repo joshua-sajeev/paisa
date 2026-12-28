@@ -1,0 +1,38 @@
+info:
+  name: create_previous_month_income
+  type: http
+  seq: 47
+
+http:
+  method: POST
+  url: "{{base_url}}/transactions"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Previous Month Income",
+        "type": "income",
+        "category": "other",
+        "to_account_id": "{{hdfc_account_id}}",
+        "amount": 200000,
+        "occurred_at": "{{flow_previous_month_income_at}}",
+        "is_master_income": true
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Create master income last month", function () {
+          expect(res.getStatus()).to.equal(201);
+          expect(res.getBody()).to.have.property("name", "Previous Month Income");
+          expect(res.getBody()).to.have.property("amount", 200000);
+          expect(res.getBody()).to.have.property("is_master_income", true);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
