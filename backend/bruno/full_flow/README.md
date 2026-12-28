@@ -27,3 +27,4 @@ Single sequential Bruno end-to-end API suite covering every backend endpoint (ex
 - Amounts use paise. Latest transactions use yesterday's date (or today on day 1 of a month).
 - Next-month checks query explicit future date ranges; they do not change the system clock.
 - Rate limiting (`POST /login`): `LOGIN_RATE_BURST=5`, `LOGIN_RATE_PER_MINUTE=5` returns `429` (`ERR_RATE_LIMITED`). Test rate limiting in an isolated run so subsequent logins from the same IP are not blocked.
+- Negative jar carry is verified for rollover and non-rollover jars. In both cases, negative prior net carries into the next month; income in that month offsets the carry.

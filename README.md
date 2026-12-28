@@ -14,6 +14,7 @@ The legacy Go backend is preserved in `backend-go/`.
 - **Jars**: Budgeting pools with customized allocation types and values (e.g., envelope system).
 - **Goals**: Target savings goals with deadlines and automated contributions.
 - **Transactions & Templates**: Record movement of money between accounts, assign them to Jars, track master income, and define templates for repeated patterns.
+- **Balance safeguards**: Transactions cannot reduce an account below zero. Jar summaries carry negative prior net balances; disabled rollover resets positive carry but preserves negative carry for the next month.
 
 ## Tech Stack
 
@@ -60,6 +61,18 @@ cd frontend
 npm ci
 npm run dev
 ```
+
+## Tests
+
+Run backend lint and tests from `backend/`:
+
+```sh
+cd backend
+uv run ruff check .
+uv run pytest --cov=backend --cov-report=term-missing --tb=short
+```
+
+The Bruno full-flow suite lives in `backend/bruno/full_flow/`. It uses a disposable database and must not run against shared or hosted demo data. See [the suite README](backend/bruno/full_flow/README.md) before running it.
 
 ## Render Deployment
 
