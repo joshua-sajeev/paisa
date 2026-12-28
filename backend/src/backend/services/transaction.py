@@ -1,4 +1,5 @@
 from datetime import UTC, date, datetime
+from typing import Any
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
@@ -55,9 +56,9 @@ class TransactionService:
         self._validate(txn)
         try:
             with self.db.begin():
-                self._validate_references(txn)
+                jar = self._validate_references(txn)
                 self.repository.add(txn)
-                self._create_allocations(txn)
+                self._create_allocations(txn, jar=jar)
                 self._apply_balances(txn, reverse=False)
                 affected = {
                     account_id: txn.occurred_at.astimezone(IST).date()
@@ -79,7 +80,7 @@ class TransactionService:
         return TransactionRead.model_validate(txn)
 
     def update(self, transaction_id: UUID, data: TransactionUpdate) -> TransactionRead:
-        updates = data.model_dump()
+        updates = data.model_dump(exclude_unset=True)
         try:
             with self.db.begin():
                 txn = self.repository.get_by_id(transaction_id)
@@ -119,7 +120,7 @@ class TransactionService:
                     values["is_master_income"] and txn.type == "income"
                 )
                 self._validate(txn)
-                self._validate_references(txn)
+                jar = self._validate_references(txn)
 
                 allocation_changed = (
                     old["amount"] != txn.amount
@@ -130,7 +131,7 @@ class TransactionService:
                 self._apply_balances(txn, reverse=False)
                 if allocation_changed:
                     self.allocation_repository.delete_by_transaction_id(txn.id)
-                    self._create_allocations(txn)
+                    self._create_allocations(txn, jar=jar)
                 self.repository.save(txn)
                 new_day = txn.occurred_at.astimezone(IST).date()
                 old_day = old["occurred_at"].astimezone(IST).date()
@@ -221,15 +222,18 @@ class TransactionService:
             min_amount=min_amount,
             max_amount=max_amount,
         )
-        return TransactionListRead(transactions=rows, total=total)
+        return TransactionListRead.model_validate(
+            {"transactions": rows, "total": total}
+        )
 
-    def _create_allocations(self, txn: Transaction) -> None:
+    def _create_allocations(self, txn: Transaction, *, jar: Any = None) -> None:
         if txn.type != "income":
             return
         if txn.is_master_income:
             self.jar_service.allocate_income(txn.id, txn.amount)
         elif txn.jar_id is not None:
-            jar = self.jar_repository.get_by_id(txn.jar_id)
+            if jar is None:
+                jar = self.jar_repository.get_by_id(txn.jar_id)
             if jar is None:
                 raise InvalidTransactionError("Jar not found")
             self.allocation_repository.add(
@@ -282,20 +286,28 @@ class TransactionService:
             if txn.from_account_id == txn.to_account_id:
                 raise InvalidTransactionError("Cannot transfer to the same account")
 
-    def _validate_references(self, txn: Transaction) -> None:
-        account_ids = {txn.from_account_id, txn.to_account_id} - {None}
+    def _validate_references(self, txn: Transaction) -> Any:
+        account_ids = {
+            account_id
+            for account_id in (txn.from_account_id, txn.to_account_id)
+            if account_id is not None
+        }
         for account_id in account_ids:
             if self.account_repository.get_by_id(account_id) is None:
                 raise InvalidTransactionError("Account not found")
-        if txn.jar_id is not None and self.jar_repository.get_by_id(txn.jar_id) is None:
-            raise InvalidTransactionError("Jar not found")
+        if txn.jar_id is not None:
+            jar = self.jar_repository.get_by_id(txn.jar_id)
+            if jar is None:
+                raise InvalidTransactionError("Jar not found")
+            return jar
+        return None
 
     def _apply_balances(
         self,
         txn: Transaction,
         *,
         reverse: bool,
-        old: dict[str, object] | None = None,
+        old: dict[str, Any] | None = None,
     ) -> None:
         values = old or {
             "type": txn.type,
