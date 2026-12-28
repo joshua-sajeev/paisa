@@ -444,26 +444,33 @@ async def internal_error_handler(
 
 _default_frontend_dir = Path(__file__).resolve().parents[3] / "frontend" / "out"
 _frontend_dir = Path(os.getenv("FRONTEND_DIST_DIR", str(_default_frontend_dir)))
-if _frontend_dir.is_dir():
-    _frontend_root = _frontend_dir.resolve()
 
-    @app.api_route(
-        "/{full_path:path}", methods=["GET", "HEAD"], include_in_schema=False
+_frontend_root = _frontend_dir.resolve()
+
+
+def serve_frontend(full_path: str):
+    clean_path = full_path.strip("/")
+    if clean_path:
+        for candidate in (
+            _frontend_root / f"{clean_path}.html",
+            _frontend_root / clean_path,
+            _frontend_root / clean_path / "index.html",
+        ):
+            resolved = candidate.resolve()
+            if not resolved.is_relative_to(_frontend_root):
+                raise HTTPException(status_code=404, detail="Not found")
+            if resolved.is_file():
+                return FileResponse(resolved)
+    return FileResponse(_frontend_root / "index.html")
+
+
+if _frontend_dir.is_dir():
+    app.add_api_route(
+        "/{full_path:path}",
+        serve_frontend,
+        methods=["GET", "HEAD"],
+        include_in_schema=False,
     )
-    def serve_frontend(full_path: str):
-        clean_path = full_path.strip("/")
-        if clean_path:
-            for candidate in (
-                _frontend_root / f"{clean_path}.html",
-                _frontend_root / clean_path,
-                _frontend_root / clean_path / "index.html",
-            ):
-                resolved = candidate.resolve()
-                if not resolved.is_relative_to(_frontend_root):
-                    raise HTTPException(status_code=404, detail="Not found")
-                if resolved.is_file():
-                    return FileResponse(resolved)
-        return FileResponse(_frontend_root / "index.html")
 
 
 def main() -> None:
