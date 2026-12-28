@@ -172,7 +172,9 @@ def test_get_account_success(service: AccountService, mock_repo: MagicMock) -> N
     assert result.name == "SBI"
 
 
-def test_update_account_not_found(service: AccountService, mock_repo: MagicMock) -> None:
+def test_update_account_not_found(
+    service: AccountService, mock_repo: MagicMock
+) -> None:
     mock_repo.get_by_id.return_value = None
     with pytest.raises(AccountNotFoundError):
         service.update_account(uuid.uuid4(), AccountUpdate(name="HDFC"))
@@ -241,7 +243,9 @@ def test_unarchive_account_not_found_and_already_active(
     service.db.commit.assert_not_called()
 
 
-def test_delete_account_not_found(service: AccountService, mock_repo: MagicMock) -> None:
+def test_delete_account_not_found(
+    service: AccountService, mock_repo: MagicMock
+) -> None:
     mock_repo.get_by_id.return_value = None
     with pytest.raises(AccountNotFoundError):
         service.delete_account(uuid.uuid4())

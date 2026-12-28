@@ -418,7 +418,11 @@ def test_validate_rule_remainder_nonzero_raises() -> None:
         ("uq_active_remainder_jar", MultipleRemainderJarsError),
         ("other_constraint", IntegrityError),
     ],
-    ids=["duplicate_name_constraint", "multiple_remainder_constraint", "other_integrity"],
+    ids=[
+        "duplicate_name_constraint",
+        "multiple_remainder_constraint",
+        "other_integrity",
+    ],
 )
 def test_commit_integrity_errors(
     service: JarService,

@@ -402,7 +402,10 @@ class TransactionRepository:
             ),
             func.coalesce(func.sum(Transaction.amount).filter(in_range & is_inflow), 0),
             func.coalesce(
-                func.sum(Transaction.amount).filter(in_range & ~is_inflow), 0
+                func.sum(Transaction.amount).filter(
+                    in_range & (Transaction.from_account_id == account_id)
+                ),
+                0,
             ),
         ).where(
             or_(

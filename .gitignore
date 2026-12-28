@@ -8,6 +8,7 @@
 /tmp/
 
 *.log
+.coverage
 
 *.swp
 /backend/.envrc

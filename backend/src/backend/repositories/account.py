@@ -83,4 +83,3 @@ class AccountRepository:
             .limit(1)
         )
         return self.db.scalar(stmt) is not None
-        self.db.flush()
