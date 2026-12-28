@@ -93,11 +93,10 @@ class JarService:
         for jar in self.repository.get_all():
             allocated = self.allocation_repository.sum_allocated(jar.id, start, end)
             used = self.allocation_repository.sum_used(jar.id, start, end)
-            carry_in = 0
-            if jar.rollover:
-                carry_in = self.allocation_repository.sum_allocated(
-                    jar.id, None, start
-                ) - self.allocation_repository.sum_used(jar.id, None, start)
+            prior_net = self.allocation_repository.sum_allocated(
+                jar.id, None, start
+            ) - self.allocation_repository.sum_used(jar.id, None, start)
+            carry_in = prior_net if jar.rollover else min(0, prior_net)
             available = carry_in + allocated - used
             responses.append(
                 JarSummaryRead(
