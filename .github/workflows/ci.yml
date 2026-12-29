@@ -57,3 +57,87 @@ jobs:
 
       - name: Run pytest with coverage
         run: uv run pytest --cov=backend --cov-report=term-missing --cov-fail-under=80 --tb=short
+
+  browser-qa:
+    name: Browser QA
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: paisa
+          POSTGRES_PASSWORD: paisa
+          POSTGRES_DB: paisa_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U paisa -d paisa_e2e"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_NAME: paisa_e2e
+      DB_USER: paisa
+      DB_PASSWORD: paisa
+      COOKIE_SECURE: false
+      LOGIN_RATE_BURST: 30
+      LOGIN_RATE_PER_MINUTE: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        run: uv python install 3.12
+        working-directory: backend
+
+      - name: Install backend dependencies
+        run: uv sync --frozen
+        working-directory: backend
+
+      - name: Configure test PIN
+        run: echo "APP_PIN_HASH=$(uv run python -c 'from argon2 import PasswordHasher; print(PasswordHasher().hash("123456"))')" >> "$GITHUB_ENV"
+        working-directory: backend
+
+      - name: Apply database migrations
+        run: uv run alembic upgrade head
+        working-directory: backend
+
+      - name: Install frontend dependencies
+        run: npm ci
+        working-directory: frontend
+
+      - name: Build static frontend
+        run: npm run build
+        working-directory: frontend
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+        working-directory: frontend
+
+      - name: Run Playwright suite
+        run: npm run test:e2e
+        working-directory: frontend
+
+      - name: Upload Playwright diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-diagnostics
+          path: |
+            frontend/playwright-report/
+            frontend/test-results/
+          retention-days: 7
