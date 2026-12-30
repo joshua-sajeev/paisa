@@ -232,6 +232,17 @@ export default function Step2Details({ formData, updateFormData, onNext, onBack,
   }, []);
 
   const currentAmount = parseFloat(formData.amount) * 100; // to paise
+  const selectedSourceAccount = accounts.find(
+    (account) => account.id === formData.fromAccountId,
+  );
+  const sourceCanCoverAmount = Boolean(
+    selectedSourceAccount && selectedSourceAccount.balance >= currentAmount,
+  );
+  const canContinue =
+    formData.type === "income" ||
+    (sourceCanCoverAmount &&
+      (formData.type !== "transfer" ||
+        Boolean(formData.toAccountId && formData.toAccountId !== formData.fromAccountId)));
 
   const isPrimarySelected = (account: Account) => {
     if (formData.type === 'income') {
@@ -318,15 +329,21 @@ export default function Step2Details({ formData, updateFormData, onNext, onBack,
             <div className="grid grid-cols-2 gap-2.5">
               {accounts.map((account, index) => {
                 const selected = isPrimarySelected(account);
+                const insufficientBalance =
+                  formData.type !== "income" && account.balance < currentAmount;
                 return (
-                  <div 
+                  <button
+                    type="button"
                     key={account.id}
-                    onClick={() => handlePrimaryAccountSelect(account)}
-                    className={`group relative p-3.5 rounded-2xl cursor-pointer flex flex-col justify-between transition-all duration-200 active:scale-[0.98] ${
+                    disabled={insufficientBalance}
+                    onClick={() => {
+                      if (!insufficientBalance) handlePrimaryAccountSelect(account);
+                    }}
+                    className={`group relative w-full p-3.5 rounded-2xl text-left flex flex-col justify-between transition-all duration-200 active:scale-[0.98] ${
                       selected 
                         ? theme.accountSelectedCard 
                         : 'border border-slate-200/90 bg-white hover:border-slate-300 hover:shadow-xs'
-                    }`}
+                    } ${insufficientBalance ? "cursor-not-allowed opacity-40 grayscale" : "cursor-pointer"}`}
                   >
                     <div className="flex items-start justify-between mb-3">
                       <AccountIcon iconKey={account.icon_key ?? ""} name={account.name} index={index} size="sm" />
@@ -352,7 +369,7 @@ export default function Step2Details({ formData, updateFormData, onNext, onBack,
                     {selected && (
                       <div className={`absolute -bottom-px inset-x-4 h-0.5 bg-gradient-to-r from-transparent ${theme.accountBottomGlow} to-transparent`}></div>
                     )}
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -526,7 +543,8 @@ export default function Step2Details({ formData, updateFormData, onNext, onBack,
       <div className="absolute bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-100 px-5 pt-3 pb-6 z-30 flex flex-col items-center">
         <button 
           onClick={onNext}
-          className={`tap-target w-full py-3.5 px-5 text-white font-extrabold text-sm rounded-2xl flex items-center justify-between transition-all duration-200 group active:scale-[0.98] ${theme.ctaGradient}`}
+          disabled={!canContinue}
+          className={`tap-target w-full py-3.5 px-5 text-white font-extrabold text-sm rounded-2xl flex items-center justify-between transition-all duration-200 group active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 ${theme.ctaGradient}`}
         >
           <div className="flex items-center gap-2.5 text-left">
             <div className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center backdrop-blur-sm">

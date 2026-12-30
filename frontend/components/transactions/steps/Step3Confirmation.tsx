@@ -39,6 +39,16 @@ export default function Step3Confirmation({ formData, updateFormData, onBack, on
   const [loading, setLoading] = useState(false);
   const [nameError, setNameError] = useState<string | null>(null);
   const [addAnother, setAddAnother] = useState(false);
+  const hasRequiredAccounts =
+    formData.type === "expense"
+      ? Boolean(formData.fromAccountId)
+      : formData.type === "income"
+        ? Boolean(formData.toAccountId)
+        : Boolean(
+            formData.fromAccountId &&
+              formData.toAccountId &&
+              formData.fromAccountId !== formData.toAccountId,
+          );
   const occurredAtDate = getValidDate(formData.occurredAt);
   const safeOccurredAt = Number.isFinite(new Date(formData.occurredAt).getTime())
     ? formData.occurredAt
@@ -62,6 +72,7 @@ export default function Step3Confirmation({ formData, updateFormData, onBack, on
       setNameError("Transaction name is required");
       return;
     }
+    if (!hasRequiredAccounts) return;
 
     setLoading(true);
     setNameError(null);
@@ -416,9 +427,14 @@ export default function Step3Confirmation({ formData, updateFormData, onBack, on
 
       {/* Actions */}
       <div className="w-full flex flex-col gap-2 mt-auto">
+        {!hasRequiredAccounts && (
+          <p role="status" className="text-center text-xs font-medium text-red-600">
+            Choose a valid account before saving. Go back to transaction details.
+          </p>
+        )}
         <button 
           onClick={handleSave}
-          disabled={loading || !formData.name.trim()}
+          disabled={loading || !formData.name.trim() || !hasRequiredAccounts}
           className={`w-full h-14 rounded-full ${typeTheme.btnBg} text-white font-bold flex items-center justify-center gap-2 shadow-lg active:scale-[0.98] transition-all disabled:cursor-not-allowed disabled:opacity-40`}
         >
           {loading ? (
