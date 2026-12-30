@@ -42,8 +42,8 @@ export default function TransactionCard({ transaction, onDelete }: Props) {
   const startX = useRef(0);
   const startOffset = useRef(0);
   const currentOffset = useRef(0);
-  const didDrag = useRef(false);
   const actionWidth = 144;
+  const swipeThreshold = 60;
 
   const styles = getTypeClasses(transaction.type);
 
@@ -60,18 +60,22 @@ export default function TransactionCard({ transaction, onDelete }: Props) {
   const accountColor = getLabelColor(transaction.account);
 
   function handlePointerDown(event: React.PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== "touch") return;
+
     startX.current = event.clientX;
     startOffset.current = offset;
     currentOffset.current = offset;
-    didDrag.current = false;
-    setDragging(true);
-    event.currentTarget.setPointerCapture(event.pointerId);
+    setDragging(false);
   }
 
   function handlePointerMove(event: React.PointerEvent<HTMLDivElement>) {
-    if (!dragging) return;
+    if (event.pointerType !== "touch") return;
     const delta = event.clientX - startX.current;
-    if (Math.abs(delta) > 4) didDrag.current = true;
+    if (!dragging && Math.abs(delta) < 8) return;
+    if (!dragging) {
+      setDragging(true);
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
     const next = Math.max(-actionWidth, Math.min(0, startOffset.current + delta));
     currentOffset.current = next;
     setOffset(next);
@@ -79,16 +83,9 @@ export default function TransactionCard({ transaction, onDelete }: Props) {
 
   function handlePointerUp() {
     setDragging(false);
-    const next = currentOffset.current <= -60 ? -actionWidth : 0;
+    const next = currentOffset.current <= -swipeThreshold ? -actionWidth : 0;
     currentOffset.current = next;
     setOffset(next);
-  }
-
-  function handleClickCapture(event: React.MouseEvent<HTMLAnchorElement>) {
-    if (didDrag.current) {
-      event.preventDefault();
-      didDrag.current = false;
-    }
   }
 
   return (
@@ -110,7 +107,7 @@ export default function TransactionCard({ transaction, onDelete }: Props) {
           <TransactionIcon type={transaction.type} category={transaction.category}/>
         </div>
 
-        <Link href={`/transactions/edit?id=${encodeURIComponent(transaction.id)}`} onClickCapture={handleClickCapture} className="min-w-0 flex-1">
+        <Link href={`/transactions/edit?id=${encodeURIComponent(transaction.id)}`} className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-1.5">
               <h3 className="truncate text-[14px] font-bold leading-tight text-[#0b1c30]">{transaction.name}</h3>
