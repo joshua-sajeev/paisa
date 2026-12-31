@@ -8,7 +8,6 @@ type Props = {
 
 const allocationTypeLabel: Record<AllocationType, string> = {
   percentage: "Percentage",
-  fixed: "Fixed",
   remainder: "Remainder",
 };
 

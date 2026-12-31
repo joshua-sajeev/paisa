@@ -4,31 +4,28 @@ import { useState } from "react";
 
 import { CloseFill } from "@material-symbols-svg/react/icons/close";
 
-import { apiFetch } from "@/lib/api";
-
-type AllocationType = "percentage" | "fixed" | "remainder";
+import { ApiError, apiFetch } from "@/lib/api";
 
 type Props = {
   open: boolean;
+  hasActiveJars: boolean;
   onCloseAction: () => void;
   onCreatedAction: () => void;
 };
 
 type CreateJarData = {
   name: string;
-  allocation_type: AllocationType;
-  allocation_value: number;
+  allocation_value?: number;
   icon_key?: string;
 };
 
 export default function AddJarModal({
   open,
+  hasActiveJars,
   onCloseAction,
   onCreatedAction,
 }: Props) {
   const [name, setName] = useState("");
-  const [allocationType, setAllocationType] =
-    useState<AllocationType>("remainder");
   const [allocationValue, setAllocationValue] = useState("");
   const [iconKey, setIconKey] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -46,28 +43,22 @@ export default function AddJarModal({
       return;
     }
 
-    let value = 0;
+    let value: number | undefined;
 
-    if (allocationType !== "remainder") {
+    if (hasActiveJars) {
       const enteredValue = Number(allocationValue);
 
-      if (!Number.isFinite(enteredValue) || enteredValue <= 0) {
-        setError(
-          allocationType === "percentage"
-            ? "Enter a percentage greater than 0."
-            : "Enter a fixed amount greater than 0.",
-        );
+      if (!Number.isInteger(enteredValue) || enteredValue < 1) {
+        setError("Enter a whole percentage from 1 to 99.");
         return;
       }
 
-      if (allocationType === "percentage" && enteredValue > 100) {
-        setError("Percentage cannot be greater than 100.");
+      if (enteredValue > 99) {
+        setError("Percentage cannot be greater than 99.");
         return;
       }
 
-      value = allocationType === "fixed"
-        ? Math.round(enteredValue * 100)
-        : enteredValue;
+      value = enteredValue;
     }
 
     setSubmitting(true);
@@ -75,9 +66,11 @@ export default function AddJarModal({
 
     const data: CreateJarData = {
       name: trimmedName,
-      allocation_type: allocationType,
-      allocation_value: value,
     };
+
+    if (value !== undefined) {
+      data.allocation_value = value;
+    }
 
     if (trimmedIconKey) {
       data.icon_key = trimmedIconKey;
@@ -96,7 +89,6 @@ export default function AddJarModal({
       }
 
       setName("");
-      setAllocationType("remainder");
       setAllocationValue("");
       setIconKey("");
       setSubmitting(false);
@@ -106,7 +98,11 @@ export default function AddJarModal({
     } catch (error) {
       console.error("Failed to create jar:", error);
 
-      setError("Unable to connect to the server.");
+      setError(
+        error instanceof ApiError
+          ? error.message
+          : "Unable to connect to the server.",
+      );
       setSubmitting(false);
     }
   }
@@ -152,84 +148,34 @@ export default function AddJarModal({
           className="mb-4 w-full rounded-xl bg-surface-container-lowest px-4 py-3 text-on-surface outline-none ring-1 ring-outline-variant/50 transition focus:ring-2 focus:ring-primary"
         />
 
-        {/* Allocation Type */}
-        <label
-          htmlFor="allocation-type"
-          className="mb-1 block text-sm font-semibold text-on-surface"
-        >
-          Allocation type
-        </label>
-
-        <select
-          id="allocation-type"
-          value={allocationType}
-          onChange={(event) => {
-            setAllocationType(
-              event.target.value as AllocationType,
-            );
-            setAllocationValue("");
-            setError("");
-          }}
-          className="mb-4 w-full appearance-none rounded-xl bg-surface-container-lowest px-4 py-3 text-on-surface outline-none ring-1 ring-outline-variant/50 transition focus:ring-2 focus:ring-primary"
-        >
-          <option value="remainder">Remainder</option>
-          <option value="percentage">Percentage</option>
-          <option value="fixed">Fixed amount</option>
-        </select>
-
         {/* Allocation Value */}
-        {allocationType !== "remainder" && (
+        {hasActiveJars && (
           <>
             <label
               htmlFor="allocation-value"
               className="mb-1 block text-sm font-semibold text-on-surface"
             >
-              {allocationType === "percentage"
-                ? "Percentage"
-                : "Fixed amount"}
+              Percentage
             </label>
 
             <div className="relative mb-4">
-              {allocationType === "fixed" && (
-                <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-secondary">
-                  ₹
-                </span>
-              )}
-
               <input
                 id="allocation-value"
                 type="number"
-                min="0"
-                max={
-                  allocationType === "percentage"
-                    ? 100
-                    : undefined
-                }
-                step={
-                  allocationType === "percentage"
-                    ? "0.01"
-                    : "0.01"
-                }
+                min="1"
+                max="99"
+                step="1"
                 value={allocationValue}
                 onChange={(event) =>
                   setAllocationValue(event.target.value)
                 }
-                placeholder={
-                  allocationType === "percentage"
-                    ? "e.g. 30"
-                    : "e.g. 5000"
-                }
-                className={`w-full rounded-xl bg-surface-container-lowest py-3 pr-4 text-on-surface outline-none ring-1 ring-outline-variant/50 transition focus:ring-2 focus:ring-primary ${allocationType === "fixed"
-                    ? "pl-9"
-                    : "pl-4"
-                  }`}
+                placeholder="e.g. 30"
+                className="w-full rounded-xl bg-surface-container-lowest py-3 pl-4 pr-12 text-on-surface outline-none ring-1 ring-outline-variant/50 transition focus:ring-2 focus:ring-primary"
               />
 
-              {allocationType === "percentage" && (
-                <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-secondary">
-                  %
-                </span>
-              )}
+              <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-secondary">
+                %
+              </span>
             </div>
           </>
         )}

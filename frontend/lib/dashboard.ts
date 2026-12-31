@@ -18,7 +18,7 @@ export interface DashboardJar {
   id: string;
   name: string;
   icon_key: string;
-  allocation_type: "percentage" | "fixed" | "remainder";
+  allocation_type: "percentage" | "remainder";
   allocation_value: number;
   carry_in: number;
   allocated: number;

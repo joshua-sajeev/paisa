@@ -15,7 +15,7 @@ import EditJarModal from "@/components/jars/EditJarModal";
 import { EditAllocationsModal } from "@/components/jars/EditAllocationsModal";
 import { getJarIcon } from "@/components/jars/jar-icons";
 
-type AllocationType = "percentage" | "fixed" | "remainder";
+type AllocationType = "percentage" | "remainder";
 
 type Jar = {
   id: string;
@@ -29,8 +29,6 @@ type Jar = {
   used_percentage: number;
   available_percentage: number;
   is_archived: boolean;
-  created_at: string;
-  updated_at: string;
 };
 
 type Props = {
@@ -78,9 +76,6 @@ function formatAllocation(jar: Jar) {
     case "percentage":
       return `${jar.allocation_value}% rule`;
 
-    case "fixed":
-      return `${formatAmount(jar.allocation_value)} fixed`;
-
     case "remainder":
       return "Remainder";
 
@@ -96,7 +91,6 @@ function getJarColor(index: number) {
 const ALLOCATION_ORDER: Record<AllocationType, number> = {
   remainder: 0,
   percentage: 1,
-  fixed: 2,
 };
 
 function sortByAllocationType(jars: Jar[]) {
@@ -440,6 +434,7 @@ export default function JarsList({ dateRange }: Props) {
 
       <AddJarModal
         open={showAddJar}
+        hasActiveJars={activeJars.length > 0}
         onCloseAction={() => setShowAddJar(false)}
         onCreatedAction={loadJars}
       />

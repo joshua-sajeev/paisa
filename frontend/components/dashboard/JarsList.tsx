@@ -13,7 +13,7 @@ interface Jar {
   id: string;
   name: string;
   icon_key: string;
-  allocation_type: "fixed" | "percentage" | "remainder";
+  allocation_type: "percentage" | "remainder";
   allocation_value: number;
   carry_in: number;
   allocated: number;
@@ -38,9 +38,6 @@ function getAllocationLabel(jar: Jar) {
   switch (jar.allocation_type) {
     case "percentage":
       return `${jar.allocation_value}% of income`;
-
-    case "fixed":
-      return `₹${formatMoney(jar.allocation_value)} fixed`;
 
     case "remainder":
       return "Remainder";

@@ -1,6 +1,6 @@
 import { apiFetch } from "./api";
 
-export type AllocationType = "percentage" | "fixed" | "remainder";
+export type AllocationType = "percentage" | "remainder";
 
 export type Allocation = {
   id: string;
@@ -31,8 +31,6 @@ export type AllocationListResponse = {
 export type AllocationFilters = {
   search?: string;
   jarId?: string;
-  jarName?: string;
-  transactionName?: string;
   allocationType?: AllocationType;
   fromDate?: string;
   toDate?: string;
@@ -57,14 +55,6 @@ export async function getAllocations(
 
   if (filters.jarId) {
     params.set("jar_id", filters.jarId);
-  }
-
-  if (filters.jarName) {
-    params.set("jar_name", filters.jarName);
-  }
-
-  if (filters.transactionName) {
-    params.set("transaction_name", filters.transactionName);
   }
 
   if (filters.allocationType) {

@@ -4,7 +4,7 @@ import React, { useMemo, useState } from "react";
 import { ApiError } from "@/lib/api";
 import { getJarIcon } from "@/components/jars/jar-icons";
 
-export type AllocationType = "percentage" | "fixed" | "remainder";
+export type AllocationType = "percentage" | "remainder";
 
 export interface JarAllocation {
   id: string;
@@ -98,7 +98,6 @@ export const EditAllocationsModal: React.FC<
     for (const jar of jars) {
       if (
         jar.allocationType !== "percentage" &&
-        jar.allocationType !== "fixed" &&
         jar.allocationType !== "remainder"
       ) {
         return "INVALID_ALLOCATION_TYPE";
@@ -113,25 +112,17 @@ export const EditAllocationsModal: React.FC<
 
       const value = Number(jar.allocationValue);
 
-      if (!Number.isFinite(value) || value < 0) {
-        return "INVALID_ALLOCATION_VALUE";
-      }
-
       /*
        * Percentage is represented as a normal number:
        * 25 = 25%
        */
-      if (jar.allocationType === "percentage" && value > 100) {
-        return "PERCENTAGE_EXCEEDS_LIMIT";
-      }
-
-      /*
-       * Fixed allocation is stored in paise.
-       * Negative values are never valid.
-       */
-      if (jar.allocationType === "fixed" && value < 0) {
+      if (
+        jar.allocationType === "percentage" &&
+        (!Number.isInteger(value) || value < 1 || value > 99)
+      ) {
         return "INVALID_ALLOCATION_VALUE";
       }
+
     }
 
     if (stats.remainderCount === 0) {
@@ -142,7 +133,7 @@ export const EditAllocationsModal: React.FC<
       return "MULTIPLE_REMAINDERS";
     }
 
-    if (stats.totalPercent > 100) {
+    if (stats.totalPercent >= 100) {
       return "PERCENTAGE_EXCEEDS_LIMIT";
     }
 
@@ -175,14 +166,13 @@ export const EditAllocationsModal: React.FC<
         return {
           title: "Percentage allocation exceeds 100%",
           message:
-            "The combined percentage allocation cannot exceed 100%.",
+            "The combined percentage allocation must be less than 100% (max 99%).",
         };
 
       case "INVALID_ALLOCATION_VALUE":
         return {
           title: "Invalid allocation value",
-          message:
-            "Allocation values must be zero or greater.",
+          message: "Percentage allocations must be integers from 1 to 99.",
         };
 
       case "INVALID_ALLOCATION_TYPE":
@@ -231,32 +221,9 @@ export const EditAllocationsModal: React.FC<
 
         let defaultVal = jar.allocationValue;
 
-        /*
-         * A value that was valid as fixed/percentage may not make
-         * sense when switching types.
-         */
-        if (newType === "percentage") {
-          /*
-           * Fixed values are stored in paise, so don't carry a
-           * potentially huge paise value into percentage mode.
-           */
-          if (jar.allocationType === "fixed") {
-            defaultVal = 10;
-          }
-
-          if (defaultVal > 100) {
-            defaultVal = 10;
-          }
-        }
-
-        if (newType === "fixed") {
-          /*
-           * Percentage values are not paise.
-           * Start fixed allocations from zero when switching.
-           */
-          if (jar.allocationType === "percentage") {
-            defaultVal = 0;
-          }
+        /* Percentage and remainder use different allocation values. */
+        if (newType === "percentage" && defaultVal < 1) {
+          defaultVal = 10;
         }
 
         if (newType === "remainder") {
@@ -288,26 +255,6 @@ export const EditAllocationsModal: React.FC<
           : jar,
       ),
     );
-  };
-
-  const handleFixedAmountChange = (
-    id: string,
-    rupees: string,
-  ) => {
-    setServerError(null);
-
-    if (rupees === "") {
-      handleValueChange(id, 0);
-      return;
-    }
-
-    const parsed = Number(rupees);
-
-    if (!Number.isFinite(parsed) || parsed < 0) {
-      return;
-    }
-
-    handleValueChange(id, Math.round(parsed * 100));
   };
 
   const handleSaveClick = async () => {
@@ -468,9 +415,6 @@ export const EditAllocationsModal: React.FC<
                           Percentage (%)
                         </option>
 
-                        <option value="fixed">
-                          Fixed Amount (₹)
-                        </option>
                       </select>
                     </div>
 
@@ -487,42 +431,13 @@ export const EditAllocationsModal: React.FC<
                         </div>
                       ) : (
                         <div className="relative rounded-lg">
-                          {jar.allocationType === "fixed" && (
-                            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5 text-xs font-semibold text-slate-400">
-                              ₹
-                            </span>
-                          )}
-
                           <input
                             type="number"
-                            min="0"
-                            step={
-                              jar.allocationType === "fixed"
-                                ? "0.01"
-                                : "1"
-                            }
-                            max={
-                              jar.allocationType === "percentage"
-                                ? 100
-                                : undefined
-                            }
-                            value={
-                              jar.allocationType === "fixed"
-                                ? jar.allocationValue / 100
-                                : jar.allocationValue
-                            }
+                            min="1"
+                            step="1"
+                            max={99}
+                            value={jar.allocationValue}
                             onChange={(e) => {
-                              if (
-                                jar.allocationType ===
-                                "fixed"
-                              ) {
-                                handleFixedAmountChange(
-                                  jar.id,
-                                  e.target.value,
-                                );
-                                return;
-                              }
-
                               const value = Number(
                                 e.target.value,
                               );
@@ -534,19 +449,13 @@ export const EditAllocationsModal: React.FC<
                                   : 0,
                               );
                             }}
-                            className={`w-full rounded-lg border border-slate-200 bg-white py-2 text-xs font-semibold text-slate-800 outline-none focus:border-transparent focus:ring-2 focus:ring-blue-500 ${jar.allocationType === "fixed"
-                                ? "pl-6 pr-2.5"
-                                : "px-2.5 pr-7"
-                              }`}
+                            className="w-full rounded-lg border border-slate-200 bg-white px-2.5 pr-7 py-2 text-xs font-semibold text-slate-800 outline-none focus:border-transparent focus:ring-2 focus:ring-blue-500"
                             placeholder="0"
                           />
 
-                          {jar.allocationType ===
-                            "percentage" && (
-                              <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2.5 text-xs font-semibold text-slate-400">
-                                %
-                              </span>
-                            )}
+                          <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2.5 text-xs font-semibold text-slate-400">
+                            %
+                          </span>
                         </div>
                       )}
                     </div>
@@ -624,8 +533,8 @@ export const EditAllocationsModal: React.FC<
 
               <p className="text-[11px] leading-relaxed">
                 <strong>Rule Logic:</strong> Exactly 1 Remainder
-                jar collects remaining funds. Percentages cannot
-                exceed 100%. Fixed cuts are deducted first.
+                jar collects remaining funds. Percentages must total
+                less than 100%.
               </p>
             </div>
           )}
