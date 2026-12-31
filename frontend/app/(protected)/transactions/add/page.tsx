@@ -42,6 +42,11 @@ function AddTransactionPage() {
   const searchParams = useSearchParams();
   const dateParam = searchParams.get('date');
   const templateId = searchParams.get('templateId');
+  const typeParam = searchParams.get("type");
+  const initialType: TransactionType =
+    typeParam === "income" || typeParam === "expense" || typeParam === "transfer"
+      ? typeParam
+      : "expense";
   const [step, setStep] = useState(1);
 
   const getInitialOccurredAt = () => {
@@ -63,7 +68,7 @@ function AddTransactionPage() {
 
   const [formData, setFormData] = useState<TransactionFormData>({
     amount: "0",
-    type: "expense",
+    type: initialType,
     name: "",
     category: "other",
     fromAccountId: "",

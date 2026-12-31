@@ -1,4 +1,4 @@
-import { ReceiptLong } from "@material-symbols-svg/react/icons/receipt-long";
+import Link from "next/link";
 import { SwapHoriz } from "@material-symbols-svg/react/icons/swap-horiz";
 import { formatMoney } from "@/lib/utils";
 
@@ -46,13 +46,13 @@ export default function TotalBalanceCard({
       </div>
 
       <div className="mt-4">
-        <button
-          type="button"
+        <Link
+          href="/transactions/add?type=transfer"
           className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#eaf3ff] px-2 py-2.5 text-xs font-semibold text-[#2563eb] transition hover:bg-[#dbeafe] active:scale-95"
         >
           <SwapHoriz width={16} height={16} />
           <span>Transfer</span>
-        </button>
+        </Link>
       </div>
     </section>
   );
