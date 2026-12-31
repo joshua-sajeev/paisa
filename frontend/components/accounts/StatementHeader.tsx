@@ -4,6 +4,7 @@ import { ArrowDownwardFillW700 } from "@material-symbols-svg/react/icons/arrow-d
 import { ArrowUpwardFillW700 } from "@material-symbols-svg/react/icons/arrow-upward";
 import { DownloadFillW700 } from "@material-symbols-svg/react/icons/download";
 import { StarFillW700 } from "@material-symbols-svg/react/icons/star";
+import Link from "next/link";
 
 import type { StatementAccount } from "./AccountStatement";
 
@@ -40,17 +41,19 @@ export default function StatementHeader({
   return (
     <section className="mb-5">
       <div className="mb-4 flex items-center justify-between">
-        <a
+        <Link
           href="/accounts"
           className="text-sm font-semibold text-black/60"
         >
           ← Back to Accounts
-        </a>
+        </Link>
 
         <button
           type="button"
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-black/10 bg-white"
-          aria-label="Download statement"
+          disabled
+          title="Statement export coming soon"
+          className="flex h-10 w-10 cursor-not-allowed items-center justify-center rounded-xl border border-black/10 bg-white opacity-40"
+          aria-label="Download statement (coming soon)"
         >
           <DownloadFillW700 className="h-[21px] w-[21px]" />
         </button>

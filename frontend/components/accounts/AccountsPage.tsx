@@ -20,7 +20,6 @@ export type Account = {
   iconKey: string | null;
   isPrimary: boolean;
   isArchived: boolean;
-  updatedAt: string;
 };
 
 function mapAccount(account: ApiAccount): Account {
@@ -31,7 +30,6 @@ function mapAccount(account: ApiAccount): Account {
     iconKey: account.icon_key,
     isPrimary: account.is_primary,
     isArchived: account.is_archived,
-    updatedAt: account.updated_at,
   };
 }
 
@@ -41,7 +39,7 @@ export default function AccountsPage() {
   const [loading, setLoading] = useState(true);
 
   async function loadAccounts() {
-    const data = await getAccounts();
+    const data = await getAccounts({ includeArchived: true });
 
     if (data) {
       setAccounts(data.map(mapAccount));
@@ -50,7 +48,7 @@ export default function AccountsPage() {
 
   useEffect(() => {
     async function load() {
-      const data = await getAccounts();
+      const data = await getAccounts({ includeArchived: true });
 
       if (data) {
         setAccounts(data.map(mapAccount));

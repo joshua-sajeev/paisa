@@ -23,12 +23,6 @@ export default function EditAccountModal({
   const [iconKey, setIconKey] = useState(
     account.iconKey ?? "",
   );
-  const [isPrimary, setIsPrimary] = useState(
-    account.isPrimary,
-  );
-  const [isArchived, setIsArchived] = useState(
-    account.isArchived,
-  );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -50,25 +44,21 @@ export default function EditAccountModal({
     const data: {
       name?: string;
       icon_key?: string;
-      is_primary?: boolean;
-      is_archived?: boolean;
     } = {
       name: trimmedName,
-      is_primary: isPrimary,
-      is_archived: isArchived,
     };
 
     if (trimmedIconKey) {
       data.icon_key = trimmedIconKey;
     }
 
-    const updatedAccount = await updateAccount(
+    const result = await updateAccount(
       account.id,
       data,
     );
 
-    if (!updatedAccount) {
-      setError("Failed to update account.");
+    if ("error" in result) {
+      setError(result.error);
       setSubmitting(false);
       return;
     }
@@ -110,6 +100,7 @@ export default function EditAccountModal({
             <input
               id="edit-account-name"
               type="text"
+              maxLength={100}
               value={name}
               onChange={(event) => setName(event.target.value)}
               disabled={submitting}
@@ -125,6 +116,7 @@ export default function EditAccountModal({
             <input
               id="edit-account-icon-key"
               type="text"
+              maxLength={50}
               value={iconKey}
               onChange={(event) => setIconKey(event.target.value)}
               disabled={submitting}
@@ -133,16 +125,6 @@ export default function EditAccountModal({
             />
           </div>
 
-          <div className="space-y-3 border-t border-slate-100 pt-4">
-            <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700">
-              <input type="checkbox" checked={isPrimary} onChange={(event) => setIsPrimary(event.target.checked)} disabled={submitting} className="h-4 w-4 accent-slate-900" />
-              Primary account
-            </label>
-            <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700">
-              <input type="checkbox" checked={isArchived} onChange={(event) => setIsArchived(event.target.checked)} disabled={submitting} className="h-4 w-4 accent-slate-900" />
-              Archived
-            </label>
-          </div>
         </div>
 
         <div className="mt-6 flex justify-end gap-2">

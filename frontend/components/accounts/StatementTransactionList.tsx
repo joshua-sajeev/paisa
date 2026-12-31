@@ -138,17 +138,23 @@ export default function StatementTransactionList({
               {groupLabel(group.transactions[0].occurred_at)}
             </h3>
 
-            <span
-              className={[
-                "text-[11px] font-semibold",
-                group.net >= 0
-                  ? "text-emerald-600"
-                  : "text-rose-500",
-              ].join(" ")}
-            >
-              Net: {group.net >= 0 ? "+" : "-"}
-              {formatMoney(group.net)}
-            </span>
+            <div className="flex items-center gap-2 text-[11px] font-semibold">
+              <span className="text-slate-500">
+                Closing: {group.closingBalance < 0 ? "-" : ""}
+                {formatMoney(group.closingBalance)}
+              </span>
+
+              <span
+                className={
+                  group.net >= 0
+                    ? "text-emerald-600"
+                    : "text-rose-500"
+                }
+              >
+                Net: {group.net >= 0 ? "+" : "-"}
+                {formatMoney(group.net)}
+              </span>
+            </div>
           </div>
 
           <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-amber-900/5 bg-white shadow-sm">
@@ -274,6 +280,7 @@ type TransactionGroup = {
   key: string;
   transactions: StatementTransaction[];
   net: number;
+  closingBalance: number;
 };
 
 function groupTransactions(
@@ -306,5 +313,6 @@ function groupTransactions(
       (total, transaction) => total + transaction.amount,
       0,
     ),
+    closingBalance: group[0].day_closing_balance,
   }));
 }

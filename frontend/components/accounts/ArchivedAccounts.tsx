@@ -1,11 +1,12 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { ChevronRight } from "@material-symbols-svg/react/icons/chevron-right";
 import { ExpandCircleDown } from "@material-symbols-svg/react/icons/expand-circle-down";
 
-import { updateAccount } from "@/lib/accounts/accounts";
+import { unarchiveAccount } from "@/lib/accounts/accounts";
 import { formatMoney } from "@/lib/utils";
 
 import { Account } from "./AccountsPage";
@@ -78,6 +79,7 @@ function ArchivedAccountCard({
     index: number;
     onUpdatedAction?: () => void;
   }) {
+  const router = useRouter();
   const [showUnarchiveModal, setShowUnarchiveModal] =
   useState(false);
   const [unarchiving, setUnarchiving] = useState(false);
@@ -105,12 +107,10 @@ function ArchivedAccountCard({
     setUnarchiving(true);
     setError("");
 
-    const updatedAccount = await updateAccount(account.id, {
-      is_archived: false,
-    });
+    const result = await unarchiveAccount(account.id);
 
-    if (!updatedAccount) {
-      setError("Failed to unarchive account.");
+    if ("error" in result) {
+      setError(result.error);
       setUnarchiving(false);
       return;
     }
@@ -176,6 +176,9 @@ account.balance < 0
 
           <button
             type="button"
+            onClick={() =>
+              router.push(`/accounts/statement?accountId=${account.id}`)
+            }
             className="flex items-center gap-0.5 rounded-lg px-2 py-1 text-xs font-semibold text-[#2563eb] transition hover:bg-surface-container"
           >
             <span>Statement</span>

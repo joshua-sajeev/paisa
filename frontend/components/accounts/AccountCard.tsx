@@ -6,7 +6,7 @@ import { useState } from "react";
 import { ArchiveFillW700 } from "@material-symbols-svg/react/icons/archive";
 import { ChevronRight } from "@material-symbols-svg/react/icons/chevron-right";
 
-import { updateAccount } from "@/lib/accounts/accounts";
+import { archiveAccount, setPrimaryAccount } from "@/lib/accounts/accounts";
 import { formatMoney } from "@/lib/utils";
 import EditAccountModal from "./EditAccountModal";
 import { Account } from "./AccountsPage";
@@ -28,6 +28,7 @@ export default function AccountCard({
   const [showArchiveModal, setShowArchiveModal] =
     useState(false);
   const [archiving, setArchiving] = useState(false);
+  const [settingPrimary, setSettingPrimary] = useState(false);
   const [error, setError] = useState("");
   const [showEditModal, setShowEditModal] =
     useState(false);
@@ -42,18 +43,10 @@ export default function AccountCard({
     setArchiving(true);
     setError("");
 
-    const updatedAccount = await updateAccount(
-      account.id,
-      {
-        is_archived: true,
-        ...(account.isPrimary && {
-          is_primary: false,
-        }),
-      },
-    );
+    const result = await archiveAccount(account.id);
 
-    if (!updatedAccount) {
-      setError("Failed to archive account.");
+    if ("error" in result) {
+      setError(result.error);
       setArchiving(false);
       return;
     }
@@ -63,6 +56,20 @@ export default function AccountCard({
     await onUpdatedAction?.();
 
     setArchiving(false);
+  }
+
+  async function handleSetPrimary() {
+    if (settingPrimary || account.isPrimary) return;
+    setSettingPrimary(true);
+    setError("");
+    const result = await setPrimaryAccount(account.id);
+    if ("error" in result) {
+      setError(result.error);
+      setSettingPrimary(false);
+      return;
+    }
+    await onUpdatedAction?.();
+    setSettingPrimary(false);
   }
 
   return (
@@ -101,8 +108,24 @@ export default function AccountCard({
           </div>
         </div>
 
+        {error && !showArchiveModal && (
+          <p className="mt-2 text-xs font-medium text-error">
+            {error}
+          </p>
+        )}
+
         <div className="mt-3 flex items-center justify-between">
           <div className="flex items-center gap-1">
+            {!account.isPrimary && (
+              <button
+                type="button"
+                onClick={handleSetPrimary}
+                disabled={settingPrimary}
+                className="rounded-lg px-2 py-1 text-xs font-semibold text-[#2563eb] transition hover:bg-surface-container disabled:opacity-50"
+              >
+                {settingPrimary ? "Setting..." : "Make primary"}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setShowEditModal(true)}
@@ -129,7 +152,7 @@ export default function AccountCard({
               <span>Edit</span>
             </button>
 
-            <button
+            {!account.isPrimary && <button
               type="button"
               onClick={() => {
                 setError("");
@@ -143,7 +166,7 @@ export default function AccountCard({
               />
 
               <span>Archive</span>
-            </button>
+            </button>}
           </div>
 
           <button

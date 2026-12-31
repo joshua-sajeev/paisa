@@ -1,42 +1,30 @@
+import { ApiError, apiFetch } from "@/lib/api";
+
 export interface Account {
   id: string;
   name: string;
-  icon_key: string | null;
+  icon_key: string;
   balance: number;
   is_primary: boolean;
   is_archived: boolean;
-  created_at: string;
-  updated_at: string;
 }
 
-function getAccountsUrl() {
-  const configuredBaseUrl =
-    process.env.NEXT_PUBLIC_API_BASE_URL;
+export type AccountResult = { account: Account } | { error: string };
 
-  if (configuredBaseUrl) {
-    return new URL(
-      "/api/v1/accounts",
-      configuredBaseUrl,
-    ).toString();
-  }
-
-  return "/api/v1/accounts";
+function toAccountError(err: unknown, fallback: string): { error: string } {
+  return {
+    error: err instanceof ApiError ? err.message || fallback : fallback,
+  };
 }
 
-export async function getAccounts(): Promise<
-  Account[] | null
-> {
+export async function getAccounts(options?: {
+  includeArchived?: boolean;
+}): Promise<Account[] | null> {
   try {
-    const response = await fetch(getAccountsUrl(), {
-      credentials: "include",
+    const query = options?.includeArchived ? "?include_archived=true" : "";
+    return await apiFetch<Account[]>(`/api/v1/accounts${query}`, {
       cache: "no-store",
     });
-
-    if (!response.ok) {
-      return null;
-    }
-
-    return (await response.json()) as Account[];
   } catch {
     return null;
   }
@@ -45,46 +33,15 @@ export async function getAccounts(): Promise<
 export async function createAccount(data: {
   name: string;
   icon_key?: string;
-  is_primary?: boolean;
-}): Promise<
-  | { account: Account }
-  | { error: string }
-  | null
-> {
+}): Promise<AccountResult> {
   try {
-    const response = await fetch(getAccountsUrl(), {
+    const account = await apiFetch<Account>("/api/v1/accounts", {
       method: "POST",
-      headers: {
-        "content-type": "application/json",
-      },
-      credentials: "include",
       body: JSON.stringify(data),
     });
-
-    if (response.ok) {
-      return {
-        account: (await response.json()) as Account,
-      };
-    }
-
-    let message = "Failed to create account.";
-
-    try {
-      const body = (await response.json()) as {
-        message?: string;
-      };
-
-      if (body.message) {
-        message = body.message;
-      }
-    } catch {
-    }
-
-    return {
-      error: message,
-    };
-  } catch {
-    return null;
+    return { account };
+  } catch (err) {
+    return toAccountError(err, "Failed to create account.");
   }
 }
 
@@ -93,51 +50,38 @@ export async function updateAccount(
   data: {
     name?: string;
     icon_key?: string;
-    is_primary?: boolean;
-    is_archived?: boolean;
   },
-): Promise<Account | null> {
+): Promise<AccountResult> {
   try {
-    const response = await fetch(
-      `${getAccountsUrl()}/${id}`,
-      {
-        method: "PATCH",
-        headers: {
-          "content-type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify(data),
-      },
-    );
-
-    if (!response.ok) {
-      return null;
-    }
-
-    return (await response.json()) as Account;
-  } catch {
-    return null;
+    const account = await apiFetch<Account>(`/api/v1/accounts/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    });
+    return { account };
+  } catch (err) {
+    return toAccountError(err, "Failed to update account.");
   }
 }
 
-export async function getAccountTransactions(
-  accountId: string,
-): Promise<unknown[] | null> {
+async function accountAction(
+  id: string,
+  action: "primary" | "archive" | "unarchive",
+  fallbackMessage: string,
+): Promise<AccountResult> {
   try {
-    const response = await fetch(
-      `${getAccountsUrl()}/${accountId}/transactions/`,
-      {
-        credentials: "include",
-        cache: "no-store",
-      },
+    const account = await apiFetch<Account>(
+      `/api/v1/accounts/${id}/${action}`,
+      { method: "POST" },
     );
-
-    if (!response.ok) {
-      return null;
-    }
-
-    return (await response.json()) as unknown[];
-  } catch {
-    return null;
+    return { account };
+  } catch (err) {
+    return toAccountError(err, fallbackMessage);
   }
 }
+
+export const setPrimaryAccount = (id: string) =>
+  accountAction(id, "primary", "Failed to set primary account.");
+export const archiveAccount = (id: string) =>
+  accountAction(id, "archive", "Failed to archive account.");
+export const unarchiveAccount = (id: string) =>
+  accountAction(id, "unarchive", "Failed to unarchive account.");

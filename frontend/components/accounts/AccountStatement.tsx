@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
+import { ApiError, apiFetch } from "@/lib/api";
+
 import StatementHeader from "./StatementHeader";
 import StatementFilters, {
   type DateRange,
@@ -17,14 +19,22 @@ export type StatementTransaction = {
   type: "income" | "expense" | "transfer";
   category: string;
   jar_name: string | null;
+  account?: string | null;
   amount: number;
   balance_after: number;
+  day_closing_balance: number;
+};
+
+type StatementJar = {
+  id: string;
+  name: string;
+  is_archived?: boolean;
 };
 
 export type StatementAccount = {
   id: string;
   name: string;
-  icon_key: string | null;
+  icon_key: string;
   balance: number;
   is_primary: boolean;
   is_archived: boolean;
@@ -35,6 +45,7 @@ type StatementResponse = {
   transactions: StatementTransaction[];
   total: number;
   summary: { inflow: number; outflow: number; net: number };
+  next_cursor: string | null;
 };
 
 const PAGE_SIZE = 20;
@@ -50,6 +61,7 @@ export default function AccountStatement({
   );
   const [total, setTotal] = useState(0);
   const [summary, setSummary] = useState({ inflow: 0, outflow: 0, net: 0 });
+  const [jars, setJars] = useState<StatementJar[]>([]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<
     "all" | "income" | "expense" | "transfer"
@@ -62,9 +74,33 @@ export default function AccountStatement({
   const [maxAmount, setMaxAmount] = useState("");
   const [page, setPage] = useState(1);
   const [cursorStack, setCursorStack] = useState<(string | null)[]>([null]);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadJars() {
+      try {
+        const data = await apiFetch<StatementJar[]>("/api/v1/jars", {
+          cache: "no-store",
+        });
+        if (!cancelled) {
+          setJars(data);
+        }
+      } catch (err) {
+        console.error("Failed to load jars for statement filter:", err);
+      }
+    }
+
+    loadJars();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -93,7 +129,7 @@ export default function AccountStatement({
         if (maxAmount && Number.isFinite(Number(maxAmount))) {
           params.set("max_amount", String(Math.round(Number(maxAmount) * 100)));
         }
-        const response = await fetch(
+        const data = await apiFetch<StatementResponse>(
           `/api/v1/accounts/${accountId}/statement?${params.toString()}`,
           {
             method: "GET",
@@ -104,14 +140,6 @@ export default function AccountStatement({
           },
         );
 
-        if (!response.ok) {
-          throw new Error(
-            `Failed to load statement (${response.status})`,
-          );
-        }
-
-        const data: StatementResponse = await response.json();
-
         if (cancelled) {
           return;
         }
@@ -120,13 +148,18 @@ export default function AccountStatement({
         setTransactions(data.transactions ?? []);
         setTotal(data.total ?? 0);
         setSummary(data.summary ?? { inflow: 0, outflow: 0, net: 0 });
+        setNextCursor(data.next_cursor);
       } catch (err) {
         if (cancelled) {
           return;
         }
 
         console.error("Failed to load account statement:", err);
-        setError("Failed to load account statement.");
+        setError(
+          err instanceof ApiError
+            ? err.message
+            : "Failed to load account statement.",
+        );
       } finally {
         if (!cancelled) {
           setLoading(false);
@@ -147,15 +180,17 @@ export default function AccountStatement({
   }
 
   function handlePageChange(nextPage: number) {
-    if (nextPage > page && transactions.length > 0) {
-      const nextCursor = transactions[transactions.length - 1].id;
+    if (nextPage > page) {
+      if (!nextCursor) return;
       setCursorStack((prev) => {
         const copy = prev.slice(0, page);
         copy[page] = nextCursor;
         return copy;
       });
+      setPage(nextPage);
+      return;
     }
-    setPage(nextPage);
+    if (nextPage < page) setPage(nextPage);
   }
 
   function handleJarFilter(value: string) {
@@ -175,26 +210,26 @@ export default function AccountStatement({
 
   function handleMaxAmount(value: string) {
     setMaxAmount(value);
-    setPage(1);
+    resetPagination();
   }
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   function handleSearch(value: string) {
     setSearch(value);
-    setPage(1);
+    resetPagination();
   }
 
   function handleFilter(
     value: "all" | "income" | "expense" | "transfer",
   ) {
     setFilter(value);
-    setPage(1);
+    resetPagination();
   }
 
   function handleDateRange(value: DateRange) {
     setDateRange(value);
-    setPage(1);
+    resetPagination();
   }
 
   if (loading) {
@@ -252,7 +287,7 @@ export default function AccountStatement({
           minAmount={minAmount}
           maxAmount={maxAmount}
           dateRange={dateRange}
-          transactions={transactions}
+          jars={jars}
           onSearchChange={handleSearch}
           onFilterChange={handleFilter}
           onJarFilterChange={handleJarFilter}

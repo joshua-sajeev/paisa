@@ -19,7 +19,6 @@ export default function AddAccountModal({
 }: Props) {
   const [name, setName] = useState("");
   const [iconKey, setIconKey] = useState("");
-  const [isPrimary, setIsPrimary] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -41,7 +40,6 @@ export default function AddAccountModal({
     const data: {
       name: string;
       icon_key?: string;
-      is_primary?: boolean;
     } = {
       name: trimmedName,
     };
@@ -50,27 +48,16 @@ export default function AddAccountModal({
       data.icon_key = trimmedIconKey;
     }
 
-    if (isPrimary) {
-      data.is_primary = true;
+    const result = await createAccount(data);
+
+    if ("error" in result) {
+      setError(result.error);
+      setSubmitting(false);
+      return;
     }
-
-const result = await createAccount(data);
-
-if (!result) {
-  setError("Unable to connect to the server.");
-  setSubmitting(false);
-  return;
-}
-
-if ("error" in result) {
-  setError(result.error);
-  setSubmitting(false);
-  return;
-}
 
     setName("");
     setIconKey("");
-    setIsPrimary(false);
     setSubmitting(false);
 
     onCreatedAction();
@@ -110,6 +97,7 @@ if ("error" in result) {
 
         <input
           id="account-name"
+          maxLength={100}
           value={name}
           onChange={(event) => setName(event.target.value)}
           placeholder="e.g. HDFC"
@@ -129,26 +117,12 @@ if ("error" in result) {
         <input
           id="account-icon-key"
           type="text"
+          maxLength={50}
           value={iconKey}
           onChange={(event) => setIconKey(event.target.value)}
           placeholder="e.g. hdfc"
           className="mb-5 w-full rounded-xl bg-surface-container-lowest px-4 py-3 text-on-surface outline-none ring-1 ring-outline-variant/50 transition focus:ring-2 focus:ring-primary"
         />
-
-        <label className="mb-5 flex cursor-pointer items-center gap-3">
-          <input
-            type="checkbox"
-            checked={isPrimary}
-            onChange={(event) =>
-              setIsPrimary(event.target.checked)
-            }
-            className="h-4 w-4 accent-[#2563eb]"
-          />
-
-          <span className="text-sm font-semibold text-on-surface">
-            Set as primary account
-          </span>
-        </label>
 
         {error && (
           <p className="mb-4 text-sm font-medium text-error">
